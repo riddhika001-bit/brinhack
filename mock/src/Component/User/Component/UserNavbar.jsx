@@ -247,7 +247,7 @@ const UserNavbar = ({ onMenuClick }) => {
             className="unv-lang">
             <option value="en">English</option>
             <option value="hi">हिंदी</option>
-            <option value="mr">मराठी</option>
+            <option value="kan">ಕನ್ನಡ</option>
           </select>
 
           <span className="unv-name">{name}</span>

@@ -13,7 +13,7 @@ export default function useTextToSpeech() {
 
     // language mapping
     if (lang === "hi") utterance.lang = "hi-IN";
-    else if (lang === "mr") utterance.lang = "mr-IN";
+    else if (lang === "kan") utterance.lang = "kn-IN";
     else utterance.lang = "en-US";
 
     utterance.rate = 0.9;

@@ -11,7 +11,7 @@ const LanguageSwitcher = () => {
     >
       <option value="en">English</option>
       <option value="hi">हिंदी</option>
-      <option value="mr">मराठी</option>
+      <option value="kan">ಕನ್ನಡ</option>
     </select>
   );
 };

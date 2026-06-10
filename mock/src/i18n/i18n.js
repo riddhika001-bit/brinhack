@@ -3,7 +3,7 @@ import { initReactI18next } from "react-i18next";
 
 import en from "./en.json";
 import hi from "./hi.json";
-import mr from "./mr.json";
+import kan from "./kan.json";
 
 const lang = localStorage.getItem("lang") || "en";
 
@@ -13,7 +13,7 @@ i18n
     resources: {
       en: { translation: en },
       hi: { translation: hi },
-      mr: { translation: mr }
+      kan: { translation: kan }
     },
     lng: lang,
     fallbackLng: "en",
