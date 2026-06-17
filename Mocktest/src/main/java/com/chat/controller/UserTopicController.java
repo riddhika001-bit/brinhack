@@ -33,4 +33,17 @@ public class UserTopicController {
             ))
             .toList();
     }
+
+    @GetMapping("/all")
+    public List<TopicResponse> getAllTopics() {
+        return topicRepo.findAll()
+            .stream()
+            .map(t -> new TopicResponse(
+                t.getId(),
+                t.getName(),
+                t.getSubject().getId(),
+                t.getQuestions().size()
+            ))
+            .toList();
+    }
 }

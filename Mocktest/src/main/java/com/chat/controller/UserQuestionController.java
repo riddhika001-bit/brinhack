@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
 
+import com.chat.dto.GameQuestionResponse;
 import com.chat.dto.QuestionResponse;
 import com.chat.entity.DifficultyLevel;
 import com.chat.entity.Question;
@@ -20,6 +21,47 @@ public class UserQuestionController {
 
     public UserQuestionController(QuestionRepository questionRepo) {
         this.questionRepo = questionRepo;
+    }
+
+    @GetMapping("/game")
+    public List<GameQuestionResponse> getGameQuestions(
+            @RequestParam Long topicId) {
+
+        List<Question> questions = questionRepo.findByTopicId(topicId);
+        
+        // shuffle question order
+        Collections.shuffle(questions);
+
+        List<GameQuestionResponse> response = new ArrayList<>();
+
+        for (Question q : questions) {
+            List<String> shuffledOptions = null;
+            Integer correctIndex = null;
+
+            if (q.getOptions() != null && !q.getOptions().isEmpty()) {
+                shuffledOptions = new ArrayList<>(q.getOptions());
+                Collections.shuffle(shuffledOptions);
+                
+                if (q.getCorrect() != null && q.getCorrect() >= 0 && q.getCorrect() < q.getOptions().size()) {
+                    String correctOptionText = q.getOptions().get(q.getCorrect());
+                    correctIndex = shuffledOptions.indexOf(correctOptionText);
+                }
+            }
+
+            response.add(
+                new GameQuestionResponse(
+                    q.getId(),
+                    q.getQuestion(),
+                    shuffledOptions,
+                    q.getType() != null ? q.getType().name() : "MCQ",
+                    q.getDifficulty() != null ? q.getDifficulty().name() : "EASY",
+                    q.getTopic().getId(),
+                    correctIndex
+                )
+            );
+        }
+
+        return response;
     }
 
     /**

@@ -1,9 +1,30 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import UserNavbar from "./Component/UserNavbar";
 import UserSidebar from "./Component/UserSidebar";
+import { AiChatIcon, AiChatSlider } from "./Component/AiChat";
+import VoiceAiTutor from "./Component/VoiceAiTutor";
 
 const UserLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenVoice = () => {
+      setVoiceOpen(true);
+      setChatOpen(false);
+    };
+    const handleOpenChat = () => {
+      setChatOpen(true);
+      setVoiceOpen(false);
+    };
+    window.addEventListener("open-voice-tutor", handleOpenVoice);
+    window.addEventListener("open-ai-chat", handleOpenChat);
+    return () => {
+      window.removeEventListener("open-voice-tutor", handleOpenVoice);
+      window.removeEventListener("open-ai-chat", handleOpenChat);
+    };
+  }, []);
 
   return (
     <>
@@ -14,7 +35,7 @@ const UserLayout = ({ children }) => {
 
         body {
           font-family: 'Plus Jakarta Sans', sans-serif;
-          background: #eef0ff;
+          background: var(--bg, #eef0ff);
         }
 
         /* ── Animated gradient background ── */
@@ -22,7 +43,7 @@ const UserLayout = ({ children }) => {
           min-height: 100vh;
           font-family: 'Plus Jakarta Sans', sans-serif;
           position: relative;
-          color: #1e1b4b;
+          color: var(--text, #1e1b4b);
         }
 
         /* Fixed gradient orbs behind everything */
@@ -31,25 +52,26 @@ const UserLayout = ({ children }) => {
         }
         .ul-orb {
           position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform;
+          transition: background .6s ease;
         }
         .ul-orb-1 {
           width: 600px; height: 600px; top: -180px; left: -140px;
-          background: radial-gradient(circle, rgba(99,102,241,.18) 0%, transparent 65%);
+          background: radial-gradient(circle, var(--theme-orb1, rgba(99,102,241,.18)) 0%, transparent 65%);
           animation: orbFloat1 22s ease-in-out infinite alternate;
         }
         .ul-orb-2 {
           width: 500px; height: 500px; bottom: -100px; right: -80px;
-          background: radial-gradient(circle, rgba(168,85,247,.14) 0%, transparent 65%);
+          background: radial-gradient(circle, var(--theme-orb2, rgba(168,85,247,.14)) 0%, transparent 65%);
           animation: orbFloat2 28s ease-in-out infinite alternate 5s;
         }
         .ul-orb-3 {
           width: 360px; height: 360px; top: 38%; left: 42%;
-          background: radial-gradient(circle, rgba(236,72,153,.09) 0%, transparent 65%);
+          background: radial-gradient(circle, var(--theme-orb3, rgba(236,72,153,.09)) 0%, transparent 65%);
           animation: orbFloat1 18s ease-in-out infinite alternate 9s;
         }
         .ul-orb-4 {
           width: 280px; height: 280px; top: 10%; right: 28%;
-          background: radial-gradient(circle, rgba(6,182,212,.08) 0%, transparent 65%);
+          background: radial-gradient(circle, var(--theme-orb4, rgba(6,182,212,.08)) 0%, transparent 65%);
           animation: orbFloat2 15s ease-in-out infinite alternate 12s;
         }
         @keyframes orbFloat1 {
@@ -64,7 +86,7 @@ const UserLayout = ({ children }) => {
         /* dot grid */
         .ul-grid {
           position: fixed; inset: 0; z-index: 0; pointer-events: none;
-          background-image: radial-gradient(circle, rgba(99,102,241,.14) 1px, transparent 1px);
+          background-image: radial-gradient(circle, color-mix(in srgb, var(--accent, #6366f1) 14%, transparent) 1px, transparent 1px);
           background-size: 30px 30px; opacity: .22;
         }
 
@@ -82,12 +104,13 @@ const UserLayout = ({ children }) => {
         /* ── Sidebar ── */
         .ul-sidebar-wrap {
           width: 248px; flex-shrink: 0;
-          background: rgba(255,255,255,.82);
+          background: var(--theme-sidebar-bg, rgba(255,255,255,.82));
           backdrop-filter: blur(24px) saturate(180%);
           -webkit-backdrop-filter: blur(24px) saturate(180%);
-          border-right: 1.5px solid rgba(99,102,241,.12);
+          border-right: 1.5px solid var(--border, rgba(99,102,241,.12));
           min-height: calc(100vh - 64px);
           box-shadow: 2px 0 24px rgba(99,102,241,.06);
+          transition: background .4s ease, border-color .4s ease;
         }
         @media (max-width: 900px) {
           .ul-sidebar-wrap {
@@ -150,6 +173,13 @@ const UserLayout = ({ children }) => {
             </main>
           </div>
         </div>
+
+        {/* Global AI components */}
+        {!chatOpen && !voiceOpen && (
+          <AiChatIcon onClick={() => setChatOpen(true)} />
+        )}
+        <AiChatSlider open={chatOpen} onClose={() => setChatOpen(false)} />
+        <VoiceAiTutor open={voiceOpen} onClose={() => setVoiceOpen(false)} />
       </div>
     </>
   );

@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useContext, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { ThemeCtx, THEMES } from "../ThemeCtx";
+import LanguageSwitcher from "../../common/LanguageSwitcher";
 
 const SLIDES = [
   {
@@ -44,21 +46,19 @@ const TRUST_BADGES = ["SSC CGL", "UPSC", "JEE", "NEET", "CAT", "GATE"];
 const LandingPage = () => {
   const { t }    = useTranslation();
   const navigate = useNavigate();
+  const { themeKey, setTheme } = useContext(ThemeCtx);
   const [idx,    setIdx]    = useState(0);
-  const [prev,   setPrev]   = useState(null);
   const [exiting,setExiting]= useState(false);
   const timerRef = useRef(null);
 
-  const goTo = (i) => {
+  const goTo = useCallback((i) => {
     if (i === idx) return;
-    setPrev(idx);
     setExiting(true);
     setTimeout(() => {
       setIdx(i);
-      setPrev(null);
       setExiting(false);
     }, 350);
-  };
+  }, [idx]);
 
   /* auto-advance */
   useEffect(() => {
@@ -66,11 +66,11 @@ const LandingPage = () => {
       setIdx(p => {
         const next = (p + 1) % SLIDES.length;
         goTo(next);
-        return p;                   /* goTo handles actual change */
+        return p;
       });
     }, 5500);
     return () => clearInterval(timerRef.current);
-  }, [idx]);
+  }, [idx, goTo]);
 
   const slide    = SLIDES[idx];
   const features = t(slide.featureKeys, {
@@ -97,8 +97,8 @@ const LandingPage = () => {
           min-height: 100vh;
           display: flex; flex-direction: column;
           position: relative; overflow: hidden;
-          background: linear-gradient(160deg,#eef0ff 0%,#e8ecff 25%,#f0eaff 55%,#fce8f3 82%,#f5f0ff 100%);
-          color: #1e1b4b;
+          background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 25%, var(--bg3) 55%, var(--bg2) 100%);
+          color: var(--text);
           font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
@@ -154,11 +154,11 @@ const LandingPage = () => {
           position: sticky; top:0; z-index:100;
           display:flex;align-items:center;justify-content:space-between;
           padding:0 44px; height:68px; gap:16px;
-          background:rgba(255,255,255,.82);
+          background: var(--theme-nav-bg, rgba(255,255,255,.82));
           backdrop-filter:blur(28px) saturate(200%);
           -webkit-backdrop-filter:blur(28px) saturate(200%);
-          border-bottom:1.5px solid rgba(99,102,241,.11);
-          box-shadow:0 2px 24px rgba(99,102,241,.08),inset 0 -1px 0 rgba(255,255,255,.5);
+          border-bottom:1.5px solid var(--theme-nav-border, rgba(99,102,241,.11));
+          box-shadow: var(--theme-nav-shadow, 0 2px 24px rgba(99,102,241,.08));
           animation:lpNavIn .45s ease both;
         }
         @keyframes lpNavIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
@@ -209,6 +209,28 @@ const LandingPage = () => {
         }
 
         .lp2-nav-r { display:flex;align-items:center;gap:10px;flex-shrink:0; }
+        .lp2-theme-select {
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 13px;
+          font-weight: 600;
+          padding: 7px 11px;
+          border-radius: 11px;
+          border: 1.5px solid rgba(99,102,241,0.2);
+          background: rgba(255,255,255,0.82);
+          backdrop-filter: blur(8px);
+          color: #1e1b4b;
+          cursor: pointer;
+          outline: none;
+          transition: all 0.2s;
+        }
+        .lp2-theme-select:hover {
+          border-color: var(--ac, #6366f1);
+          background: rgba(255,255,255,0.95);
+        }
+        .lp2-theme-select:focus {
+          border-color: var(--ac, #6366f1);
+          box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+        }
 
         .lp2-btn-out {
           padding:9px 20px;border-radius:11px;font-size:13.5px;font-weight:700;
@@ -612,6 +634,18 @@ const LandingPage = () => {
           </div>
 
           <div className="lp2-nav-r">
+            <LanguageSwitcher />
+            <select
+              value={themeKey}
+              onChange={(e) => setTheme(e.target.value)}
+              className="lp2-theme-select"
+            >
+              {Object.entries(THEMES).map(([key, th]) => (
+                <option key={key} value={key}>
+                  {th.emoji} {th.name}
+                </option>
+              ))}
+            </select>
             <button className="lp2-btn-out" onClick={() => navigate("/login")}>
               {t("landing.login", "Login")}
             </button>
@@ -638,7 +672,7 @@ const LandingPage = () => {
             {/* headline */}
             <h1 className={`lp2-headline${exiting ? " lp2-slide-exit" : " lp2-slide-enter"}`} key={idx + "h"}>
               {t(slide.titleKey, "Ace Every")}<br />
-              <span className="lp2-headline-grad">Exam.</span>
+              <span className="lp2-headline-grad">{t("landing.brandSecondary", "Prep")}</span>
             </h1>
 
             {/* description */}
@@ -683,7 +717,7 @@ const LandingPage = () => {
                 ))}
               </div>
               <span className="lp2-proof-txt">
-                Joined by <strong>50,000+</strong> students this year
+                {t("landing.joinedBy", "Joined by")} <strong>50,000+</strong> {t("landing.studentsThisYear", "students this year")}
               </span>
             </div>
           </div>
@@ -738,7 +772,7 @@ const LandingPage = () => {
               {STATS.map(({ val, label }) => (
                 <div key={label} className="lp2-stat">
                   <div className="lp2-stat-val">{val}</div>
-                  <div className="lp2-stat-lbl">{label}</div>
+                  <div className="lp2-stat-lbl">{t(`landing.stat.${label.toLowerCase()}`, label)}</div>
                 </div>
               ))}
             </div>
@@ -753,7 +787,7 @@ const LandingPage = () => {
           </span>
           <div className="lp2-foot-links">
             {["Privacy", "Terms", "Support"].map(l => (
-              <a key={l} href="#" className="lp2-foot-link">{l}</a>
+              <a key={l} href={`#${l.toLowerCase()}`} className="lp2-foot-link">{l}</a>
             ))}
           </div>
         </footer>

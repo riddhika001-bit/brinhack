@@ -1,7 +1,140 @@
 import React, { createContext, useState, useEffect } from "react";
 
-// Global CSS injection
-export function injectStyles(dark) {
+/* ─── Theme Palette Definitions ─── */
+export const THEMES = {
+  aurora: {
+    name: "Aurora",
+    emoji: "🌌",
+    colors: {
+      bg: "#cbd3ff", bg2: "#e4e8ff", bg3: "#b8c3ff",
+      surf: "#f0f2ff", surf2: "#e4e8ff", surf3: "#d8ddff",
+      border: "#a5b4fc", text: "#05081f", text2: "#2d3559",
+      accent: "#4f46e5", cyan: "#0891b2", amber: "#d97706",
+      rose: "#e11d48", green: "#059669", violet: "#7c3aed",
+    },
+    orbs: [
+      "rgba(79,70,229,.24)", "rgba(124,58,237,.20)",
+      "rgba(225,29,72,.15)", "rgba(8,145,178,.14)"
+    ],
+    navBg: "rgba(228,232,255,.86)", navBorder: "rgba(79,70,229,.18)",
+    navShadow: "0 2px 24px rgba(79,70,229,.12)",
+    avatarGrad: "linear-gradient(135deg, #4f46e5, #7c3aed)",
+    g1: "linear-gradient(135deg,#4f46e5,#6366f1)",
+    g4: "linear-gradient(135deg,#7c3aed,#4f46e5)",
+    sidebarBg: "rgba(228,232,255,.86)",
+  },
+  ocean: {
+    name: "Ocean Breeze",
+    emoji: "🌊",
+    colors: {
+      bg: "#b2e0ed", bg2: "#d6ebf2", bg3: "#94cfdf",
+      surf: "#eaf5f8", surf2: "#d6ebf2", surf3: "#c2e2eb",
+      border: "#73c0d3", text: "#04151d", text2: "#1f3a45",
+      accent: "#0369a1", cyan: "#0891b2", amber: "#d97706",
+      rose: "#e11d48", green: "#059669", violet: "#6d28d9",
+    },
+    orbs: [
+      "rgba(3,105,161,.26)", "rgba(8,145,178,.20)",
+      "rgba(6,182,212,.15)", "rgba(5,96,105,.12)"
+    ],
+    navBg: "rgba(214,235,242,.88)", navBorder: "rgba(3,105,161,.18)",
+    navShadow: "0 2px 24px rgba(3,105,161,.12)",
+    avatarGrad: "linear-gradient(135deg, #0369a1, #0891b2)",
+    g1: "linear-gradient(135deg,#0369a1,#0284c7)",
+    g4: "linear-gradient(135deg,#6d28d9,#0369a1)",
+    sidebarBg: "rgba(214,235,242,.88)",
+  },
+  sunset: {
+    name: "Sunset Glow",
+    emoji: "🌅",
+    colors: {
+      bg: "#f9cf9f", bg2: "#f7dfc1", bg3: "#e9b27a",
+      surf: "#fbf2e6", surf2: "#f7dfc1", surf3: "#f3cb9e",
+      border: "#df9d54", text: "#220c02", text2: "#4c3220",
+      accent: "#c2410c", cyan: "#ea580c", amber: "#d97706",
+      rose: "#b91c1c", green: "#15803d", violet: "#a21caf",
+    },
+    orbs: [
+      "rgba(194,65,12,.24)", "rgba(234,88,12,.18)",
+      "rgba(217,119,6,.15)", "rgba(185,28,28,.12)"
+    ],
+    navBg: "rgba(247,223,193,.88)", navBorder: "rgba(194,65,12,.18)",
+    navShadow: "0 2px 24px rgba(194,65,12,.12)",
+    avatarGrad: "linear-gradient(135deg, #c2410c, #ea580c)",
+    g1: "linear-gradient(135deg,#c2410c,#d97706)",
+    g4: "linear-gradient(135deg,#a21caf,#c2410c)",
+    sidebarBg: "rgba(247,223,193,.88)",
+  },
+  forest: {
+    name: "Forest",
+    emoji: "🌿",
+    colors: {
+      bg: "#b2d8b5", bg2: "#d5edd8", bg3: "#90c594",
+      surf: "#edf7ee", surf2: "#d5edd8", surf3: "#bfe2c3",
+      border: "#7ab57e", text: "#0c210e", text2: "#2a4a2c",
+      accent: "#15803d", cyan: "#16a34a", amber: "#d97706",
+      rose: "#b91c1c", green: "#16a34a", violet: "#6d28d9",
+    },
+    orbs: [
+      "rgba(21,128,61,.24)", "rgba(22,163,74,.18)",
+      "rgba(34,197,94,.14)", "rgba(8,145,178,.11)"
+    ],
+    navBg: "rgba(213,237,216,.88)", navBorder: "rgba(21,128,61,.18)",
+    navShadow: "0 2px 24px rgba(21,128,61,.12)",
+    avatarGrad: "linear-gradient(135deg, #15803d, #16a34a)",
+    g1: "linear-gradient(135deg,#15803d,#16a34a)",
+    g4: "linear-gradient(135deg,#6d28d9,#15803d)",
+    sidebarBg: "rgba(213,237,216,.88)",
+  },
+  sakura: {
+    name: "Sakura",
+    emoji: "🌸",
+    colors: {
+      bg: "#f3a6bb", bg2: "#f5cbd8", bg3: "#e78fa8",
+      surf: "#fceef2", surf2: "#f5cbd8", surf3: "#eeadbf",
+      border: "#df7390", text: "#22050e", text2: "#542130",
+      accent: "#be123c", cyan: "#db2777", amber: "#d97706",
+      rose: "#e11d48", green: "#059669", violet: "#86198f",
+    },
+    orbs: [
+      "rgba(190,18,60,.24)", "rgba(219,39,119,.18)",
+      "rgba(134,25,143,.14)", "rgba(225,29,72,.12)"
+    ],
+    navBg: "rgba(245,203,216,.88)", navBorder: "rgba(190,18,60,.18)",
+    navShadow: "0 2px 24px rgba(190,18,60,.12)",
+    avatarGrad: "linear-gradient(135deg, #be123c, #db2777)",
+    g1: "linear-gradient(135deg,#be123c,#db2777)",
+    g4: "linear-gradient(135deg,#86198f,#be123c)",
+    sidebarBg: "rgba(245,203,216,.88)",
+  },
+  midnight: {
+    name: "Midnight",
+    emoji: "🌙",
+    colors: {
+      bg: "#070a13", bg2: "#0e1524", bg3: "#121b30",
+      surf: "#0e172a", surf2: "#1a263f", surf3: "#223150",
+      border: "#202c44", text: "#f8fafc", text2: "#a5b4fc",
+      accent: "#6366f1", cyan: "#06b6d4", amber: "#fbbf24",
+      rose: "#f43f5e", green: "#10b981", violet: "#a78bfa",
+    },
+    orbs: [
+      "rgba(99,102,241,.18)", "rgba(168,85,247,.16)",
+      "rgba(6,182,212,.12)", "rgba(79,70,229,.10)"
+    ],
+    navBg: "rgba(14,21,36,.94)", navBorder: "rgba(99,102,241,.20)",
+    navShadow: "0 4px 30px rgba(0,0,0,.4)",
+    avatarGrad: "linear-gradient(135deg, #6366f1, #a78bfa)",
+    g1: "linear-gradient(135deg,#6366f1,#a78bfa)",
+    g4: "linear-gradient(135deg,#a78bfa,#6366f1)",
+    sidebarBg: "rgba(14,21,36,.94)",
+  },
+};
+
+/* ─── CSS injection ─── */
+export function injectStyles(themeKey = "aurora") {
+  const theme = THEMES[themeKey] || THEMES.aurora;
+  const c = theme.colors;
+
   const id = "ep-user-styles";
   let el = document.getElementById(id);
   if (!el) { el = document.createElement("style"); el.id = id; document.head.appendChild(el); }
@@ -13,27 +146,36 @@ export function injectStyles(dark) {
   }
   el.textContent = `
     :root {
-      --bg:      #f0f4ff;
-      --bg2:     #ffffff;
-      --bg3:     #e8eeff;
-      --surf:    #ffffff;
-      --surf2:   #f6f8ff;
-      --surf3:   #edf0ff;
-      --border:  #e0e6ff;
-      --text:    #0d1333;
-      --text2:   #5a6490;
-      --accent:  #4f6ef7;
-      --cyan:    #06d6d6;
-      --amber:   #f59e0b;
-      --rose:    #f43f5e;
-      --green:   #10b981;
-      --violet:  #8b5cf6;
-      --g1: linear-gradient(135deg,#4f6ef7,#818cf8);
-      --g2: linear-gradient(135deg,#f43f5e,#f59e0b);
-      --g3: linear-gradient(135deg,#10b981,#06d6d6);
-      --g4: linear-gradient(135deg,#8b5cf6,#4f6ef7);
+      --bg:      ${c.bg};
+      --bg2:     ${c.bg2};
+      --bg3:     ${c.bg3};
+      --surf:    ${c.surf};
+      --surf2:   ${c.surf2};
+      --surf3:   ${c.surf3};
+      --border:  ${c.border};
+      --text:    ${c.text};
+      --text2:   ${c.text2};
+      --accent:  ${c.accent};
+      --cyan:    ${c.cyan};
+      --amber:   ${c.amber};
+      --rose:    ${c.rose};
+      --green:   ${c.green};
+      --violet:  ${c.violet};
+      --g1: ${theme.g1};
+      --g2: linear-gradient(135deg,${c.rose},${c.amber});
+      --g3: linear-gradient(135deg,${c.green},${c.cyan});
+      --g4: ${theme.g4};
       --sh: 0 2px 16px rgba(79,110,247,.10);
       --sh2: 0 8px 36px rgba(79,110,247,.16);
+      --theme-nav-bg: ${theme.navBg};
+      --theme-nav-border: ${theme.navBorder};
+      --theme-nav-shadow: ${theme.navShadow};
+      --theme-avatar-grad: ${theme.avatarGrad};
+      --theme-sidebar-bg: ${theme.sidebarBg};
+      --theme-orb1: ${theme.orbs[0]};
+      --theme-orb2: ${theme.orbs[1]};
+      --theme-orb3: ${theme.orbs[2]};
+      --theme-orb4: ${theme.orbs[3]};
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Plus Jakarta Sans',sans-serif!important;background:var(--bg);color:var(--text)}
@@ -55,7 +197,7 @@ export function injectStyles(dark) {
     @keyframes ticker   {from{transform:translateX(100%)}to{transform:translateX(-100%)}}
     @keyframes progress-fill{from{width:0}to{width:var(--pw,40%)}}
 
-    .ep-grad-text{background:linear-gradient(270deg,#4f6ef7,#06d6d6,#f94f7b,#ffb020,#2dd976);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gshift 6s ease infinite}
+    .ep-grad-text{background:linear-gradient(270deg,${c.accent},${c.cyan},${c.rose},${c.amber},${c.green});background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gshift 6s ease infinite}
     .ep-float{animation:float 3s ease-in-out infinite}
     .ep-wiggle{animation:wiggle 1.5s ease-in-out infinite}
     .ep-pulse{animation:pulse 2s ease-in-out infinite}
@@ -233,20 +375,30 @@ export function injectStyles(dark) {
   `;
 }
 
-// Theme is locked to light/white mode
-export const ThemeCtx = createContext({ dark: false, toggle: () => {} });
+/* ─── Context ─── */
+export const ThemeCtx = createContext({
+  themeKey: "aurora",
+  setTheme: () => {},
+});
 
 export function ThemeProvider({ children }) {
-  // Always light mode — dark mode removed
-  const dark = false;
-  const toggle = () => {}; // no-op: dark mode disabled
+  const [themeKey, setThemeKey] = useState(() => {
+    return localStorage.getItem("ep-theme") || "aurora";
+  });
+
+  const setTheme = (key) => {
+    if (THEMES[key]) {
+      setThemeKey(key);
+      localStorage.setItem("ep-theme", key);
+    }
+  };
 
   useEffect(() => {
-    injectStyles(false);
-  }, []);
+    injectStyles(themeKey);
+  }, [themeKey]);
 
   return (
-    <ThemeCtx.Provider value={{ dark, toggle }}>
+    <ThemeCtx.Provider value={{ themeKey, setTheme }}>
       {children}
     </ThemeCtx.Provider>
   );

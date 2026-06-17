@@ -42,7 +42,7 @@ function posToRC(pos) {
 }
 
 export default function SnakeLadder({ onBack }) {
-  const [exams, setExams] = useState([]);
+  const [topics, setTopics] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [qIndex, setQIndex] = useState(0);
   const [playerPos, setPlayerPos] = useState(1);
@@ -51,19 +51,22 @@ export default function SnakeLadder({ onBack }) {
   const [msgType, setMsgType] = useState(""); // "up" | "down" | "info"
   const [score, setScore] = useState(0);
   const [animating, setAnimating] = useState(false);
-  const [selectedExam, setSelectedExam] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
 
   useEffect(() => {
-    api.get("/user/exams").then((r) => setExams(r.data || [])).catch(() => {});
+    api.get("/user/topics/all").then((r) => setTopics(r.data || [])).catch(() => {});
   }, []);
 
-  const startGame = async (exam) => {
+  const startGame = async (topic) => {
     setState("LOADING");
-    setSelectedExam(exam);
+    setSelectedTopic(topic);
     try {
-      const res = await api.get(`/user/questions?topicId=${exam.id}`);
-      const qs = (res.data || []).sort(() => Math.random() - 0.5).slice(0, 30);
-      if (!qs.length) throw new Error("No questions found");
+      const res = await api.get(`/user/questions/game?topicId=${topic.id}`);
+      const qs = (res.data || [])
+        .filter(q => q.options && q.options.length > 0)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 30);
+      if (!qs.length) throw new Error("No MCQ questions found for this topic");
       setQuestions(qs);
       setQIndex(0);
       setPlayerPos(1);
@@ -83,7 +86,7 @@ export default function SnakeLadder({ onBack }) {
     const isCorrect =
       choiceIdx === q.correct ||
       String(choiceIdx) === String(q.correct) ||
-      q.options[choiceIdx] === q.correct ||
+      (q.options && q.options[choiceIdx] === q.correct) ||
       choiceIdx === q.correctAnswer ||
       String(choiceIdx) === String(q.correctAnswer);
 
@@ -215,16 +218,16 @@ export default function SnakeLadder({ onBack }) {
 
         <h2 className="text-white font-black text-xl mb-4 uppercase tracking-widest">Select Topic</h2>
         <div className="grid grid-cols-1 gap-3 w-full max-w-md">
-          {exams.length === 0 && (
-            <p className="text-indigo-400 animate-pulse text-center">Loading exams...</p>
+          {topics.length === 0 && (
+            <p className="text-indigo-400 animate-pulse text-center">Loading topics...</p>
           )}
-          {exams.map((ex) => (
+          {topics.map((t) => (
             <button
-              key={ex.id}
-              onClick={() => startGame(ex)}
+              key={t.id}
+              onClick={() => startGame(t)}
               className="w-full p-4 bg-indigo-800/60 hover:bg-indigo-600 border border-indigo-600 hover:border-indigo-300 text-white font-black text-left rounded-2xl flex items-center justify-between transition-all active:scale-95"
             >
-              <span>{ex.name}</span>
+              <span>{t.name}</span>
               <Play size={18} />
             </button>
           ))}
@@ -251,7 +254,7 @@ export default function SnakeLadder({ onBack }) {
         <p className="text-green-300 font-bold text-xl mb-2">Reached Square 100!</p>
         <p className="text-white font-black text-3xl mb-10">Score: {score}</p>
         <div className="flex flex-col gap-4 w-full max-w-xs">
-          <button onClick={() => startGame(selectedExam)} className="w-full py-4 bg-green-500 hover:bg-green-400 text-white font-black rounded-2xl flex items-center justify-center gap-2 text-lg">
+          <button onClick={() => startGame(selectedTopic)} className="w-full py-4 bg-green-500 hover:bg-green-400 text-white font-black rounded-2xl flex items-center justify-center gap-2 text-lg">
             <RefreshCw size={20} /> Play Again
           </button>
           <button onClick={onBack} className="w-full py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl flex items-center justify-center gap-2">
@@ -338,7 +341,7 @@ export default function SnakeLadder({ onBack }) {
             </div>
 
             <div className="grid grid-cols-1 gap-3">
-              {currentQ.options.map((opt, i) => (
+              {(currentQ.options || []).map((opt, i) => (
                 <button
                   key={i}
                   disabled={state === "ANIMATING"}

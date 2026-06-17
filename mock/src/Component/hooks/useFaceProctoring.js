@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as faceapi from "face-api.js";
 import { useTranslation } from "react-i18next";
 
 const CHECK_INTERVAL = 2000;
 const GRACE_TIME = 4000;
 
-export default function useFaceProctoring({ onViolation }) {
+export default function useFaceProctoring({ enabled = true, onViolation, onError }) {
 
   const { t } = useTranslation();
   const tRef = useRef(t);
@@ -13,6 +13,11 @@ export default function useFaceProctoring({ onViolation }) {
   useEffect(() => {
     tRef.current = t;
   }, [t]);
+
+  const onErrorRef = useRef(onError);
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -23,8 +28,17 @@ export default function useFaceProctoring({ onViolation }) {
   const lastViolation = useRef(0);
   const startTime = useRef(Date.now());
 
-  const cameraStarted = useRef(false);
   const modelsLoaded = useRef(false);
+
+  const [cameraActive, setCameraActive] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Reset grace period start time when enabled
+  useEffect(() => {
+    if (enabled) {
+      startTime.current = Date.now();
+    }
+  }, [enabled]);
 
   const detectorOptions = new faceapi.TinyFaceDetectorOptions({
     inputSize: 224,
@@ -40,51 +54,116 @@ export default function useFaceProctoring({ onViolation }) {
   /* CAMERA */
 
   useEffect(() => {
+    if (!enabled) return;
+    let activeStream = null;
+    let isMounted = true;
 
     const startCamera = async () => {
-
-      if (cameraStarted.current) return;
-      cameraStarted.current = true;
-
+      setIsLoading(true);
       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera APIs are not supported. Ensure you are using localhost or HTTPS.");
+        }
 
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Camera request timed out")), 8000)
+        );
+
+        let stream;
+        try {
+          const streamPromise = navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user" }
+          });
+          stream = await Promise.race([streamPromise, timeoutPromise]);
+        } catch (err) {
+          console.warn("Camera facingMode user constraint failed. Trying basic video constraint.", err);
+          const fallbackPromise = navigator.mediaDevices.getUserMedia({
+            video: true
+          });
+          stream = await Promise.race([fallbackPromise, timeoutPromise]);
+        }
+
+        if (!isMounted) {
+          if (stream) stream.getTracks().forEach(t => t.stop());
+          return;
+        }
         streamRef.current = stream;
+        activeStream = stream;
 
-        await new Promise(resolve => {
-          const wait = () => {
+        await new Promise((resolve, reject) => {
+          const check = () => {
+            if (!isMounted) {
+              reject(new Error("Unmounted"));
+              return;
+            }
             if (videoRef.current) resolve();
-            else requestAnimationFrame(wait);
+            else requestAnimationFrame(check);
           };
-          wait();
+          check();
         });
 
-        videoRef.current.srcObject = stream;
+        const video = videoRef.current;
+        await new Promise((resolve, reject) => {
+          if (!isMounted) {
+            reject(new Error("Unmounted"));
+            return;
+          }
+          const t = setTimeout(() => {
+            reject(new Error("Camera metadata request timed out"));
+          }, 5000);
 
-        await new Promise(resolve => {
-          videoRef.current.onloadedmetadata = resolve;
+          video.onloadedmetadata = () => {
+            clearTimeout(t);
+            if (isMounted) resolve();
+            else reject(new Error("Unmounted"));
+          };
+
+          video.srcObject = stream;
+
+          if (video.readyState >= 1) {
+            clearTimeout(t);
+            resolve();
+          }
         });
 
-        await videoRef.current.play();
+        if (isMounted && videoRef.current) {
+          await videoRef.current.play();
+          setCameraActive(true);
+        }
 
-      } catch {
-        alert(tRef.current("proctor.cameraDenied"));
+      } catch (err) {
+        if (err && err.message !== "Unmounted") {
+          console.error("Camera proctoring failed:", err);
+          setCameraActive(false);
+          // Use callback instead of blocking alert()
+          if (onErrorRef.current) onErrorRef.current(tRef.current("proctor.cameraDenied") || "Camera access denied. Please allow camera permission and reload.");
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
 
     startCamera();
 
     return () => {
+      isMounted = false;
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+      }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(t => t.stop());
       }
+      setCameraActive(false);
     };
 
-  }, []);
+  }, [enabled]);
 
   /* LOAD MODELS */
 
   useEffect(() => {
+    if (!enabled) return;
 
     const loadModels = async () => {
 
@@ -98,17 +177,19 @@ export default function useFaceProctoring({ onViolation }) {
         modelsLoaded.current = true;
 
       } catch {
-        alert(tRef.current("proctor.modelLoadFail"));
+        // Use callback instead of blocking alert()
+        if (onErrorRef.current) onErrorRef.current(tRef.current("proctor.modelLoadFail") || "Face detection models failed to load. Proctoring disabled.");
       }
     };
 
     loadModels();
 
-  }, []);
+  }, [enabled]);
 
   /* PROCTOR LOOP */
 
   useEffect(() => {
+    if (!enabled) return;
 
     const interval = setInterval(async () => {
 
@@ -205,8 +286,8 @@ export default function useFaceProctoring({ onViolation }) {
 
     return () => clearInterval(interval);
 
-  }, [onViolation]);
+  }, [enabled, onViolation]);
 
-  return { videoRef };
+  return { videoRef, cameraActive, isLoading };
 
 }

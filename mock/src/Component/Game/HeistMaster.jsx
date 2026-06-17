@@ -14,7 +14,7 @@ import { ArrowLeft, Play, RefreshCw, AlertTriangle } from "lucide-react";
 const TOTAL_TUMBLERS = 6;
 
 export default function HeistMaster({ onBack }) {
-  const [exams, setExams] = useState([]);
+  const [topics, setTopics] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [qIndex, setQIndex] = useState(0);
   const [tumblers, setTumblers] = useState(Array(TOTAL_TUMBLERS).fill(false)); // locked/unlocked
@@ -25,11 +25,11 @@ export default function HeistMaster({ onBack }) {
   const [penaltyTime, setPenaltyTime] = useState(0);
   const timerRef = useRef(null);
   const alarmRef = useRef(null);
-  const [selectedExam, setSelectedExam] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
   const [spinningTumbler, setSpinningTumbler] = useState(null);
 
   useEffect(() => {
-    api.get("/user/exams").then(r => setExams(r.data || [])).catch(() => {});
+    api.get("/user/topics/all").then(r => setTopics(r.data || [])).catch(() => {});
   }, []);
 
   // Timer countdown
@@ -66,13 +66,16 @@ export default function HeistMaster({ onBack }) {
     return () => clearInterval(alarmRef.current);
   }, [state]);
 
-  const startGame = async (exam) => {
-    setSelectedExam(exam);
+  const startGame = async (topic) => {
+    setSelectedTopic(topic);
     setState("LOADING");
     try {
-      const res = await api.get(`/user/questions?topicId=${exam.id}`);
-      const qs = (res.data || []).sort(() => Math.random() - 0.5).slice(0, 20);
-      if (!qs.length) throw new Error("No questions");
+      const res = await api.get(`/user/questions/game?topicId=${topic.id}`);
+      const qs = (res.data || [])
+        .filter(q => q.options && q.options.length > 0)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 20);
+      if (!qs.length) throw new Error("No MCQ questions found for this topic");
       setQuestions(qs);
       setQIndex(0);
       setTumblers(Array(TOTAL_TUMBLERS).fill(false));
@@ -163,11 +166,11 @@ export default function HeistMaster({ onBack }) {
 
           <h2 className="text-white font-black text-lg mb-4 uppercase tracking-widest">Select Heist Target</h2>
           <div className="grid grid-cols-1 gap-3 w-full max-w-md">
-            {exams.length === 0 && <p className="text-yellow-600 animate-pulse text-center">Scanning targets...</p>}
-            {exams.map(ex => (
-              <button key={ex.id} onClick={() => startGame(ex)}
+            {topics.length === 0 && <p className="text-yellow-600 animate-pulse text-center">Scanning targets...</p>}
+            {topics.map(t => (
+              <button key={t.id} onClick={() => startGame(t)}
                 className="w-full p-4 border border-yellow-800 hover:border-yellow-500 bg-yellow-950/30 hover:bg-yellow-900/40 text-yellow-300 font-black text-left rounded-xl flex items-center justify-between transition-all active:scale-95">
-                <span>{ex.name}</span>
+                <span>{t.name}</span>
                 <Play size={18} className="text-yellow-500" />
               </button>
             ))}
@@ -200,7 +203,7 @@ export default function HeistMaster({ onBack }) {
           <div className="text-slate-400 font-bold text-sm">Alarms Triggered: {alarmCount}/3</div>
         </div>
         <div className="flex gap-4 w-full max-w-sm">
-          <button onClick={() => startGame(selectedExam)}
+          <button onClick={() => startGame(selectedTopic)}
             className="flex-1 py-4 bg-yellow-500 hover:bg-yellow-400 text-black font-black rounded-2xl flex items-center justify-center gap-2">
             <RefreshCw size={18} /> New Heist
           </button>
@@ -221,7 +224,7 @@ export default function HeistMaster({ onBack }) {
         <h1 className="text-6xl font-black text-red-500 mb-3" style={{ textShadow: "0 0 40px red" }}>BUSTED!</h1>
         <p className="text-red-400 font-bold mb-8 text-xl">{alarmCount >= 3 ? "Too many alarms! Guards caught you." : "Time ran out!"}</p>
         <div className="flex gap-4 w-full max-w-sm">
-          <button onClick={() => startGame(selectedExam)}
+          <button onClick={() => startGame(selectedTopic)}
             className="flex-1 py-4 bg-red-700 hover:bg-red-600 text-white font-black rounded-2xl flex items-center justify-center gap-2">
             <RefreshCw size={18} /> Try Again
           </button>

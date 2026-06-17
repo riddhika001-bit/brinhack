@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-const TestHeader = ({ examName, duration, onTimeUp, analytics }) => {
+const TestHeader = ({ examName, duration, onTimeUp, analytics, isPaused = false }) => {
   const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState(duration);
 
@@ -12,6 +12,7 @@ const TestHeader = ({ examName, duration, onTimeUp, analytics }) => {
   }, []);
 
   useEffect(() => {
+    if (isPaused) return;
     if (timeLeft <= 0) { onTimeUp?.(); return; }
     const timer = setInterval(() => {
       setTimeLeft(p => {
@@ -20,7 +21,7 @@ const TestHeader = ({ examName, duration, onTimeUp, analytics }) => {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [timeLeft, isPaused]);
 
   const fmt = s => {
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;

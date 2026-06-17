@@ -1,9 +1,12 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { ThemeCtx, THEMES } from "../User/ThemeCtx";
+import LanguageSwitcher from "../common/LanguageSwitcher";
 
 const AdminNavbar = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const { themeKey, setTheme } = useContext(ThemeCtx);
   const name = localStorage.getItem("name") || "Admin";
   const firstLetter = name.charAt(0).toUpperCase();
 
@@ -25,11 +28,11 @@ const AdminNavbar = ({ onMenuClick }) => {
           display: flex; align-items: center; justify-content: space-between;
           height: 64px; padding: 0 24px; gap: 14px;
           font-family: 'Plus Jakarta Sans', sans-serif;
-          background: rgba(255,255,255,0.82);
+          background: var(--theme-nav-bg, rgba(255,255,255,0.82));
           backdrop-filter: blur(24px) saturate(200%);
           -webkit-backdrop-filter: blur(24px) saturate(200%);
-          border-bottom: 1.5px solid rgba(99,102,241,0.14);
-          box-shadow: 0 2px 20px rgba(99,102,241,0.08), inset 0 -1px 0 rgba(99,102,241,0.08);
+          border-bottom: 1.5px solid var(--theme-nav-border, rgba(99,102,241,0.14));
+          box-shadow: var(--theme-nav-shadow, 0 2px 20px rgba(99,102,241,0.08));
           animation: lnNavIn .4s ease;
         }
         @keyframes lnNavIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
@@ -43,24 +46,24 @@ const AdminNavbar = ({ onMenuClick }) => {
 
         .ln-hamburger {
           display: none; width: 36px; height: 36px; border-radius: 10px;
-          background: rgba(99,102,241,.1); border: none; cursor: pointer;
+          background: var(--surface2); border: none; cursor: pointer;
           align-items: center; justify-content: center;
           flex-direction: column; gap: 4px; padding: 0;
           transition: all .2s; flex-shrink: 0;
         }
-        .ln-hamburger:hover { background: rgba(99,102,241,.18); transform: scale(1.05); }
+        .ln-hamburger:hover { background: var(--surface3); transform: scale(1.05); }
         .ln-hamburger span {
           display: block; width: 16px; height: 2px;
-          background: #6366f1; border-radius: 2px; transition: all .3s;
+          background: var(--accent); border-radius: 2px; transition: all .3s;
         }
         @media(max-width:900px) { .ln-hamburger { display: flex !important; } }
 
         .ln-logo-box {
           width: 38px; height: 38px; border-radius: 11px;
-          background: linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);
+          background: var(--theme-avatar-grad, linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899));
           display: flex; align-items: center; justify-content: center;
           font-size: 20px; flex-shrink: 0;
-          box-shadow: 0 4px 16px rgba(99,102,241,.35);
+          box-shadow: 0 4px 16px rgba(0,0,0,.15);
           animation: lnSpinIn .8s cubic-bezier(.34,1.56,.64,1);
           transition: transform .3s;
         }
@@ -70,18 +73,18 @@ const AdminNavbar = ({ onMenuClick }) => {
         .ln-brand-main {
           font-family: 'Sora', sans-serif;
           font-size: 16px; font-weight: 800; letter-spacing: -.03em;
-          background: linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);
+          background: var(--theme-avatar-grad, linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899));
           -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
         .ln-brand-sub {
           font-size: 9px; font-weight: 700; letter-spacing: .14em;
-          color: rgba(99,102,241,.45); text-transform: uppercase; margin-top: 1px;
+          color: var(--text3, rgba(99,102,241,.45)); text-transform: uppercase; margin-top: 1px;
         }
 
         .ln-center { flex:1; text-align:center; }
         .ln-tagline {
           font-size: 12px; font-weight: 600; letter-spacing: .06em;
-          background: linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899);
+          background: var(--theme-avatar-grad, linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899));
           -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
           opacity: .7;
         }
@@ -106,28 +109,28 @@ const AdminNavbar = ({ onMenuClick }) => {
         @media(max-width:640px) { .ln-live { display:none !important; } }
 
         .ln-welcome {
-          font-size: 13px; color: rgba(99,102,241,.6); white-space:nowrap;
+          font-size: 13px; color: var(--text3, rgba(99,102,241,.6)); white-space:nowrap;
         }
-        .ln-welcome strong { color: #4338ca; font-weight: 800; }
+        .ln-welcome strong { color: var(--accent); font-weight: 800; }
         @media(max-width:640px){ .ln-welcome { display:none; } }
 
         /* Avatar */
         .ln-ava-wrap { position:relative; }
         .ln-ava-btn {
           position: relative; width: 38px; height: 38px; border-radius: 50%;
-          background: linear-gradient(135deg,#6366f1,#ec4899);
-          border: 2.5px solid rgba(255,255,255,.9);
+          background: var(--theme-avatar-grad, linear-gradient(135deg,#6366f1,#ec4899));
+          border: 2.5px solid var(--surface);
           cursor: pointer;
           display: flex; align-items: center; justify-content: center;
           transition: transform .2s, box-shadow .2s;
-          box-shadow: 0 4px 14px rgba(99,102,241,.3);
+          box-shadow: 0 4px 14px rgba(0,0,0,.1);
         }
         .ln-ava-btn:hover { transform: scale(1.1); box-shadow: 0 0 22px rgba(99,102,241,.45); }
         .ln-ava-letter { color: #fff; font-size: 15px; font-weight: 900; }
         .ln-ava-ring {
           position: absolute; inset: -4px; border-radius: 50%;
           border: 2px solid transparent;
-          background: linear-gradient(135deg,#6366f1,#ec4899) border-box;
+          background: var(--theme-avatar-grad, linear-gradient(135deg,#6366f1,#ec4899)) border-box;
           -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
           -webkit-mask-composite: destination-out; mask-composite: exclude;
           animation: ringPulse 2.5s ease-in-out infinite;
@@ -138,44 +141,96 @@ const AdminNavbar = ({ onMenuClick }) => {
         .ln-dd-bg { position:fixed; inset:0; z-index:150; }
         .ln-dd {
           position: absolute; top: 48px; right: 0;
-          width: 215px; border-radius: 18px; overflow: hidden; z-index:200;
-          background: rgba(255,255,255,.97);
+          width: 280px; border-radius: 18px; overflow: hidden; z-index:200;
+          background: var(--surface);
           backdrop-filter: blur(28px) saturate(200%);
-          border: 1.5px solid rgba(99,102,241,.18);
-          box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 20px 60px rgba(99,102,241,.2);
+          border: 1.5px solid var(--border);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 20px 60px rgba(0,0,0,.15);
           animation: ddIn .22s cubic-bezier(.34,1.56,.64,1);
         }
-        @keyframes ddIn { from{opacity:0;transform:scale(.88) translateY(-10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+        @keyframes ddIn { from{opacity:0;transform:scale(.88) translateY(-8px)} to{opacity:1;transform:scale(1) translateY(0)} }
 
         .ln-dd-head {
           display: flex; align-items: center; gap: 10px;
           padding: 14px 16px;
           background: linear-gradient(135deg,rgba(99,102,241,.08),rgba(168,85,247,.05));
-          border-bottom: 1px solid rgba(99,102,241,.1);
+          border-bottom: 1px solid var(--border);
         }
         .ln-dd-ava {
           width: 36px; height: 36px; border-radius: 50%; flex-shrink:0;
-          background: linear-gradient(135deg,#6366f1,#ec4899);
+          background: var(--theme-avatar-grad, linear-gradient(135deg,#6366f1,#ec4899));
           color: #fff; font-size: 14px; font-weight: 900;
           display: flex; align-items: center; justify-content: center;
         }
-        .ln-dd-name { font-size: 13.5px; font-weight: 800; color: #1e1b4b; }
-        .ln-dd-role { font-size: 11px; color: rgba(99,102,241,.6); margin-top: 2px; }
+        .ln-dd-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+        .ln-dd-role { font-size: 11px; color: var(--text3); margin-top: 2px; }
 
         .ln-dd-item {
           display: flex; align-items: center; gap: 10px;
           width: 100%; padding: 12px 16px;
           font-size: 13px; font-weight: 600; border: none; cursor: pointer;
           text-align: left; transition: all .18s;
-          background: transparent; color: #4338ca;
+          background: transparent; color: var(--text2);
           font-family: 'Plus Jakarta Sans', sans-serif;
-          border-bottom: 1px solid rgba(99,102,241,.06);
+          border-bottom: 1px solid var(--border);
         }
         .ln-dd-item:last-child { border-bottom: none; }
-        .ln-dd-item:hover { background: rgba(99,102,241,.06); padding-left: 20px; }
+        .ln-dd-item:hover { background: var(--surface2); padding-left: 20px; }
         .ln-dd-item.danger { color: #dc2626; }
         .ln-dd-item.danger:hover { background: rgba(239,68,68,.06); }
         .ln-dd-icon { font-size: 15px; }
+
+        /* ── Theme picker ── */
+        .ln-theme-section {
+          padding: 10px 16px 14px;
+          border-bottom: 1px solid var(--border, rgba(99,102,241,.08));
+        }
+        .ln-theme-label {
+          font-size: 10px; font-weight: 800; text-transform: uppercase;
+          letter-spacing: 1.5px; color: var(--text3, #1e40af);
+          margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+        }
+        .ln-theme-grid {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .ln-theme-btn {
+          display: flex; flex-direction: column; align-items: center; gap: 4px;
+          padding: 8px 4px; border-radius: 12px; border: 1.5px solid transparent;
+          background: none; cursor: pointer; transition: all .2s;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .ln-theme-btn:hover {
+          background: var(--surface2, rgba(99,102,241,.06));
+          border-color: var(--border, rgba(99,102,241,.15));
+          transform: translateY(-2px);
+        }
+        .ln-theme-btn.active {
+          background: var(--surface2, rgba(99,102,241,.1));
+          border-color: var(--accent, #6366f1);
+          box-shadow: 0 2px 12px rgba(99,102,241,.15);
+        }
+        .ln-theme-orb {
+          width: 32px; height: 32px; border-radius: 50%;
+          position: relative; overflow: hidden;
+          box-shadow: 0 2px 8px rgba(0,0,0,.15);
+          transition: transform .2s;
+        }
+        .ln-theme-btn:hover .ln-theme-orb { transform: scale(1.12); }
+        .ln-theme-btn.active .ln-theme-orb {
+          box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--accent), 0 2px 12px rgba(99,102,241,.25);
+        }
+        .ln-theme-name {
+          font-size: 9.5px; font-weight: 700; color: var(--text3, #5a6490);
+          transition: color .2s; white-space: normal; text-align: center;
+          word-break: break-word; line-height: 1.15; max-width: 100%;
+        }
+        .ln-theme-btn.active .ln-theme-name { color: var(--accent); }
+        .ln-theme-check {
+          position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+          background: rgba(0,0,0,.25); color: #fff; font-size: 14px; font-weight: 900;
+          opacity: 0; transition: opacity .2s;
+        }
+        .ln-theme-btn.active .ln-theme-check { opacity: 1; }
       `}</style>
 
       <nav className="ln-nav">
@@ -199,6 +254,7 @@ const AdminNavbar = ({ onMenuClick }) => {
         </div>
 
         <div className="ln-right">
+          <LanguageSwitcher />
           <div className="ln-live">
             <span className="ln-live-dot" />
             Live
@@ -218,6 +274,28 @@ const AdminNavbar = ({ onMenuClick }) => {
                     <div>
                       <div className="ln-dd-name">{name}</div>
                       <div className="ln-dd-role">Administrator</div>
+                    </div>
+                  </div>
+                  {/* ── Theme Picker ── */}
+                  <div className="ln-theme-section">
+                    <div className="ln-theme-label">🎨 Theme</div>
+                    <div className="ln-theme-grid">
+                      {Object.entries(THEMES).map(([key, th]) => (
+                        <button
+                          key={key}
+                          className={`ln-theme-btn${themeKey === key ? " active" : ""}`}
+                          onClick={() => setTheme(key)}
+                          title={th.name}
+                        >
+                          <div
+                            className="ln-theme-orb"
+                            style={{ background: th.avatarGrad }}
+                          >
+                            <div className="ln-theme-check">✓</div>
+                          </div>
+                          <span className="ln-theme-name">{th.emoji} {th.name}</span>
+                        </button>
+                      ))}
                     </div>
                   </div>
                   <button className="ln-dd-item" onClick={() => { navigate("/admin"); setOpen(false); }}>

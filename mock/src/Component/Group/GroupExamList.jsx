@@ -447,6 +447,35 @@ const styles = `
   from { opacity: 0; transform: translateY(14px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* back button */
+.sp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--gel-surface);
+  border: 1.5px solid var(--gel-border);
+  border-radius: 12px;
+  padding: 8px 16px;
+  color: var(--gel-purple);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px rgba(124,58,237,0.08);
+  outline: none;
+}
+.sp-back-btn:hover {
+  background: var(--gel-purple-lt);
+  border-color: var(--gel-purple);
+  transform: translateX(-4px);
+  box-shadow: 0 8px 28px rgba(124,58,237,0.2);
+}
+.sp-back-btn:active {
+  transform: scale(0.96) translateX(-4px);
+}
 `;
 
 const GroupExamList = () => {
@@ -508,6 +537,12 @@ const GroupExamList = () => {
       <style>{styles}</style>
       <div className="gel-root">
         <div className="gel-inner">
+          {/* ── BACK BUTTON ── */}
+          <div style={{ marginBottom: "12px" }}>
+            <button onClick={() => navigate("/home")} className="sp-back-btn">
+              ← Back to Dashboard
+            </button>
+          </div>
 
           {/* Hero */}
           <div className="gel-hero">

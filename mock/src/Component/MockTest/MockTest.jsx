@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import TestHeader from "./TestHeader";
 import QuestionPanel from "./QuestionPanel";
 import QuestionPalette from "./QuestionPalette";
@@ -14,8 +14,11 @@ import { trackAttempt } from "./trackAttempt";
 import useRealtimeAnalytics from "./useRealtimeAnalytics";
 import NudgeToast from "./Nudgetoast ";
 import SplitScreenDetector from "../hooks/SplitScreenDetector";
+import ViolationModal from "./ViolationModal";
+import CameraToast from "./CameraToast";
+import RulesModal from "./RulesModal";
 
-const MAX_VIOLATIONS = 3;
+const MAX_VIOLATIONS = 5;
 
 function calculateCorrect(questions, answers) {
   let correct = 0;
@@ -70,7 +73,11 @@ const MockTestPage = ({ mode = "SOLO", groupExamId = null }) => {
   const [duration,   setDuration]    = useState(0);
   const [review,     setReview]      = useState(new Set());
   const [violations, setViolations]  = useState(0);
+  const [violationReason, setViolationReason] = useState("");
   const [sessionId,  setSessionId]   = useState(null);
+  const [showViolModal, setShowViolModal] = useState(false);
+  const [cameraError, setCameraError]     = useState(null);
+  const [showRules, setShowRules]         = useState(true);
 
   // ref ensures trackAttempt always has current sessionId even before re-render
   const sessionIdRef = useRef(null);
@@ -125,24 +132,82 @@ const MockTestPage = ({ mode = "SOLO", groupExamId = null }) => {
   };
 
   /* ── ANTI-CHEAT ── */
-  const registerViolation = (reason) => {
+  const registerViolation = useCallback((reason) => {
+    if (showRules) return;
     const safeReason = reason || t("mock.genericViolation");
+    setViolationReason(safeReason);
     setViolations((v) => {
-      const next = v + 1;
-      if (next >= MAX_VIOLATIONS) {
-        alert(t("mock.autosubmit"));
-        handleSubmit();
-        return next;
+      const newCount = v + 1;
+      try {
+        const studentName = localStorage.getItem("name") || "Harshit Vishwakarma";
+        const cleanExamName = examName || "Mock Test";
+        const timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        const severityStr = newCount >= 4 ? "CRITICAL" : newCount >= 2 ? "HIGH" : "MEDIUM";
+        
+        const newViolation = {
+          id: Date.now(),
+          student: studentName,
+          exam: cleanExamName,
+          type: safeReason,
+          time: timeStr,
+          severity: severityStr,
+          count: newCount,
+          isMe: true
+        };
+
+        // Write to local storage as fallback/local history
+        const existing = JSON.parse(localStorage.getItem("proctor_my_violations") || "[]");
+        const filtered = existing.filter(x => !(x.student === studentName && x.exam === cleanExamName && x.type === safeReason));
+        filtered.unshift(newViolation);
+        localStorage.setItem("proctor_my_violations", JSON.stringify(filtered));
+
+        // Send to backend database in real-time
+        api.post("/user/proctor/violation", {
+          studentName,
+          examName: cleanExamName,
+          violationType: safeReason,
+          severity: severityStr,
+          count: newCount
+        }).catch(err => {
+          console.error("Failed to send violation to proctoring feed", err);
+        });
+
+      } catch (e) {
+        console.error("Failed to write proctoring log", e);
       }
-      alert(`${t("mock.warning")} ${next}/${MAX_VIOLATIONS}: ${safeReason}`);
-      return next;
+      return newCount;
     });
-  };
+  }, [showRules, t, examName]);
+
+  useEffect(() => {
+    if (violations === 0) return;
+    // Show custom violation modal for each warning
+    setShowViolModal(true);
+    if (violations >= MAX_VIOLATIONS) {
+      // Auto-submit after showing modal briefly
+      const t = setTimeout(() => {
+        setShowViolModal(false);
+        handleSubmit();
+      }, 3000);
+      return () => clearTimeout(t);
+    }
+  }, [violations]);
+
+  const handleCameraError = useCallback((msg) => {
+    setCameraError(msg);
+  }, []);
 
   useAntiCheat({ onViolation: registerViolation });
-  const { videoRef } = useFaceProctoring({ onViolation: registerViolation });
+  const { videoRef, cameraActive } = useFaceProctoring({
+    enabled: !showRules,
+    onViolation: registerViolation,
+    onError: handleCameraError,
+  });
 
-  useEffect(() => { enterFullscreen(); }, []);
+  const handleStartExam = () => {
+    setShowRules(false);
+    enterFullscreen();
+  };
 
   /* ── LOAD QUESTIONS ── */
   useEffect(() => {
@@ -162,8 +227,8 @@ const MockTestPage = ({ mode = "SOLO", groupExamId = null }) => {
           return;
         } catch (err) {
           if (err.response?.status === 410) {
-            alert("All questions exhausted for this exam");
-            navigate("/real-exams");
+            setCameraError("All questions exhausted for this exam. Redirecting...");
+            setTimeout(() => navigate("/real-exams"), 2500);
             return;
           }
           throw err;
@@ -224,13 +289,68 @@ const MockTestPage = ({ mode = "SOLO", groupExamId = null }) => {
 
   return (
     <div className="h-screen flex flex-col bg-gray-100">
-      <video
-        ref={videoRef}
-        autoPlay muted playsInline
-        className="fixed top-4 right-4 w-32 h-24 bg-black border z-50"
+      {/* Rules Modal on mount */}
+      <RulesModal
+        isOpen={showRules}
+        onStart={handleStartExam}
       />
-      <div className="fixed top-32 right-4 bg-red-100 text-red-700 p-2 rounded z-50 text-sm">
-        {t("mock.violations")}: {violations} / {MAX_VIOLATIONS}
+
+      {/* Camera error toast */}
+      {cameraError && (
+        <CameraToast
+          message={cameraError}
+          onClose={() => setCameraError(null)}
+        />
+      )}
+
+      {/* Custom violation modal — replaces browser alert() */}
+      {showViolModal && (
+        <ViolationModal
+          violations={violations}
+          maxViolations={MAX_VIOLATIONS}
+          reason={violationReason}
+          onClose={violations >= MAX_VIOLATIONS ? undefined : () => setShowViolModal(false)}
+          autoCloseMs={violations >= MAX_VIOLATIONS ? 3000 : 5000}
+        />
+      )}
+      {!showRules && !cameraError && (
+        <video
+          ref={videoRef}
+          autoPlay muted playsInline
+          style={{
+            position: "fixed",
+            top: 16,
+            right: 16,
+            width: 120,
+            height: 90,
+            background: "#0f172a",
+            border: "2px solid rgba(139,92,246,0.4)",
+            borderRadius: 10,
+            zIndex: 150,
+            objectFit: "cover",
+            opacity: cameraActive ? 1 : 0,
+            pointerEvents: cameraActive ? "auto" : "none",
+            transition: "opacity 0.3s ease-in-out",
+          }}
+        />
+      )}
+      {/* Violation counter badge */}
+      <div style={{
+        position: "fixed",
+        top: 116,
+        right: 16,
+        zIndex: 150,
+        background: violations > 0 ? "#fee2e2" : "#dcfce7",
+        color: violations > 0 ? "#dc2626" : "#16a34a",
+        border: `1px solid ${violations > 0 ? "#fca5a5" : "#86efac"}`,
+        borderRadius: 20,
+        padding: "4px 12px",
+        fontSize: 11,
+        fontWeight: 800,
+        letterSpacing: "0.05em",
+        textTransform: "uppercase",
+      }}>
+        {violations === 0 ? "✓ Clean" : `⚠ ${violations}/${MAX_VIOLATIONS} Violations`}
       </div>
 
       <NudgeToast nudges={analytics?.nudges} />
@@ -248,6 +368,7 @@ const MockTestPage = ({ mode = "SOLO", groupExamId = null }) => {
         duration={duration}
         onTimeUp={handleSubmit}
         analytics={analytics}
+        isPaused={showRules}
       />
 
       <div className="flex flex-1 p-4 gap-4 overflow-hidden">

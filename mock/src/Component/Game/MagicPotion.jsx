@@ -34,7 +34,7 @@ const POTION_COLORS = [
 ];
 
 export default function MagicPotion({ onBack }) {
-  const [exams, setExams]         = useState([]);
+  const [topics, setTopics]       = useState([]);
   const [questions, setQuestions] = useState([]);
   const [qIndex, setQIndex]       = useState(0);
   const [state, setState]         = useState("MENU");
@@ -42,7 +42,7 @@ export default function MagicPotion({ onBack }) {
   const [potionStage, setPotionStage] = useState(0);   // which color
   const [score, setScore]         = useState(0);
   const [combo, setCombo]         = useState(0);
-  const [selectedExam, setSelectedExam] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
 
   // Visual effects
   const [fallingIngredient, setFallingIngredient] = useState(null);
@@ -56,7 +56,7 @@ export default function MagicPotion({ onBack }) {
   const uid = () => ++idRef.current;
 
   useEffect(() => {
-    api.get("/user/exams").then(r => setExams(r.data || [])).catch(() => {});
+    api.get("/user/topics/all").then(r => setTopics(r.data || [])).catch(() => {});
   }, []);
 
   // Bubble spawner when playing
@@ -78,13 +78,16 @@ export default function MagicPotion({ onBack }) {
     setTimeout(() => setSparkles([]), 1000);
   };
 
-  const startGame = async (exam) => {
-    setSelectedExam(exam);
+  const startGame = async (topic) => {
+    setSelectedTopic(topic);
     setState("LOADING");
     try {
-      const res = await api.get(`/user/questions?topicId=${exam.id}`);
-      const qs = (res.data || []).sort(() => Math.random() - 0.5).slice(0, 20);
-      if (!qs.length) throw new Error("No questions found");
+      const res = await api.get(`/user/questions/game?topicId=${topic.id}`);
+      const qs = (res.data || [])
+        .filter(q => q.options && q.options.length > 0)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 20);
+      if (!qs.length) throw new Error("No MCQ questions found for this topic");
       setQuestions(qs);
       setQIndex(0); setScore(0); setCombo(0);
       setPotionLevel(0); setPotionStage(0);
@@ -160,12 +163,12 @@ export default function MagicPotion({ onBack }) {
         </p>
         <h2 className="text-white font-black text-lg mb-4 uppercase tracking-widest">Choose Your Spell Book</h2>
         <div className="grid grid-cols-1 gap-3 w-full max-w-md">
-          {exams.length === 0 && <p className="text-purple-400 animate-pulse text-center">Brewing options...</p>}
-          {exams.map(ex => (
-            <button key={ex.id} onClick={() => startGame(ex)}
+          {topics.length === 0 && <p className="text-purple-400 animate-pulse text-center">Brewing options...</p>}
+          {topics.map(t => (
+            <button key={t.id} onClick={() => startGame(t)}
               className="w-full p-4 border border-purple-700 hover:border-pink-400 bg-purple-950/40 hover:bg-purple-900/50 text-purple-200 font-black text-left rounded-2xl flex items-center justify-between transition-all active:scale-95"
               style={{ boxShadow: "0 0 10px rgba(168,85,247,0.2)" }}>
-              <span>🔮 {ex.name}</span>
+              <span>🔮 {t.name}</span>
               <Play size={18} className="text-pink-400" />
             </button>
           ))}
@@ -198,7 +201,7 @@ export default function MagicPotion({ onBack }) {
           <div className="text-slate-400 text-sm font-bold">Best Combo: {combo}</div>
         </div>
         <div className="flex gap-4 w-full max-w-sm">
-          <button onClick={() => startGame(selectedExam)} className="flex-1 py-4 font-black rounded-2xl text-white flex items-center justify-center gap-2" style={{ background: "linear-gradient(135deg,#ec4899,#a855f7)" }}>
+          <button onClick={() => startGame(selectedTopic)} className="flex-1 py-4 font-black rounded-2xl text-white flex items-center justify-center gap-2" style={{ background: "linear-gradient(135deg,#ec4899,#a855f7)" }}>
             <RefreshCw size={18} /> Brew Again
           </button>
           <button onClick={onBack} className="flex-1 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl flex items-center justify-center gap-2">

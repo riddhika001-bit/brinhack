@@ -233,7 +233,7 @@ const Result = () => {
         <div className="rp2-grid" />
 
         <div className="rp2-wrap">
-          <button className="rp2-back-btn" onClick={() => navigate(-1)}>
+          <button className="rp2-back-btn" onClick={() => navigate("/home")}>
             ← {t("common.back", "Back")}
           </button>
 
@@ -337,10 +337,10 @@ const Result = () => {
 
           {/* Actions */}
           <div className="rp2-actions">
-            <button className="rp2-btn-secondary" onClick={() => navigate(-1)}>
+            <button className="rp2-btn-secondary" onClick={() => navigate("/home")}>
               ← {t("common.back", "Back")}
             </button>
-            <button className="rp2-btn-primary" onClick={() => navigate("/")}>
+            <button className="rp2-btn-primary" onClick={() => navigate("/home")}>
               ↺ {t("result.retry", "Try Again")}
             </button>
           </div>

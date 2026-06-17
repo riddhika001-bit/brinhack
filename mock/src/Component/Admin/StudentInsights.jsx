@@ -218,10 +218,10 @@ export default function StudentInsights() {
               {/* Stats */}
               <div className="si-stat-row">
                 {[
-                  {label:"Total Tests", val:attempts.length, color:"#2563eb", bg:"rgba(37,99,235,.06)"},
+                  {label:"Total Tests", val:attempts.length, color:"#2563eb", bg:"#eff6ff"},
                   {label:"Avg Score",   val:`${avgScore}%`,  color:avgScore>=60?"#10b981":"#ef4444", bg:avgScore>=60?"#f0fdf4":"#fff1f2"},
                   {label:"Weak Topics", val:weakTopics.length, color:weakTopics.length?"#ef4444":"#10b981", bg:weakTopics.length?"#fff1f2":"#f0fdf4"},
-                  {label:"Study Streak",val:`${streakCount}d`, color:"#7c3aed", bg:"rgba(124,58,237,.06)"},
+                  {label:"Study Streak",val:`${streakCount}d`, color:"#7c3aed", bg:"#f5f3ff"},
                   {label:"Days Inactive",val:daysInactive > 200 ? "N/A" : `${daysInactive}d`, color:daysInactive>7?"#ef4444":"#10b981", bg:daysInactive>7?"#fff1f2":"#f0fdf4"},
                 ].map((s,i)=>(
                   <div key={i} className="si-stat" style={{background:s.bg,border:`1.5px solid ${s.color}25`}}>

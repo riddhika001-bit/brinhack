@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../Api/axios";
 import SnakeLadder from "./SnakeLadder";
 import HeistMaster from "./HeistMaster";
@@ -15,27 +16,36 @@ import {
  * Contains 6 games (3 Classic, 3 Hardcore)
  */
 
-export default function ExamQuestGame({ onClose }) {
+export default function ExamQuestGame({ onClose, groupExamId }) {
+  const navigate = useNavigate();
   const [selectedGame, setSelectedGame] = useState(null);
 
+  const handleExit = () => {
+    if (onClose) {
+      onClose();
+    } else {
+      navigate("/home");
+    }
+  };
+
   if (selectedGame === 'SNAKELADDERGAME') {
-    return <SnakeLadder onBack={() => setSelectedGame(null)} />;
+    return <SnakeLadder onBack={() => setSelectedGame(null)} groupExamId={groupExamId} />;
   }
 
   if (selectedGame === 'HEISTMASTER') {
-    return <HeistMaster onBack={() => setSelectedGame(null)} />;
+    return <HeistMaster onBack={() => setSelectedGame(null)} groupExamId={groupExamId} />;
   }
 
   if (selectedGame === 'TRAINEXPRESS') {
-    return <TrainExpress onBack={() => setSelectedGame(null)} />;
+    return <TrainExpress onBack={() => setSelectedGame(null)} groupExamId={groupExamId} />;
   }
 
   if (selectedGame === 'SPACE') {
-    return <SpaceDefender onBack={() => setSelectedGame(null)} />;
+    return <SpaceDefender onBack={() => setSelectedGame(null)} groupExamId={groupExamId} />;
   }
 
   if (selectedGame === 'MAGICPOTION') {
-    return <MagicPotion onBack={() => setSelectedGame(null)} />;
+    return <MagicPotion onBack={() => setSelectedGame(null)} groupExamId={groupExamId} />;
   }
 
   if (!selectedGame) {
@@ -99,85 +109,92 @@ export default function ExamQuestGame({ onClose }) {
           </button>
         </div>
 
-        {/* --- BOARD GAMES --- */}
-        <h3 className="w-full max-w-6xl text-left text-xl font-black text-emerald-400 mb-4 mt-12 tracking-widest uppercase border-b-2 border-emerald-800 pb-2">Board Games 🎲</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mb-12">
-          <button onClick={() => setSelectedGame('SNAKELADDERGAME')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-indigo-500 shadow-[0_0_30px_rgba(99,102,241,0.3)]" style={{background:'linear-gradient(135deg,#1e1b4b,#312e81)'}}>
-            <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">🐍</div>
-            <h2 className="text-3xl font-black text-indigo-200 mb-2">Snakes &amp; Ladders</h2>
-            <p className="text-indigo-400 font-bold text-sm mb-6 pr-8">Answer correctly to climb the ladder! Wrong answer and a snake bites you back!</p>
-          </button>
-          {/* HEIST MASTER */}
-          <button onClick={() => setSelectedGame('HEISTMASTER')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-yellow-600 shadow-[0_0_30px_rgba(251,191,36,0.3)]" style={{background:'linear-gradient(135deg,#1c1917,#292524)'}}>
-            <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">🔐</div>
-            <h2 className="text-3xl font-black text-yellow-400 mb-2">Heist Master</h2>
-            <p className="text-yellow-700 font-bold text-sm mb-6 pr-8">Crack the vault! Answer questions to click tumblers. 3 alarms = BUSTED! ⏱️</p>
-            <div className="bg-yellow-500 text-black w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Play size={14}/> Start Heist</div>
-          </button>
-          {/* TRAIN EXPRESS */}
-          <button onClick={() => setSelectedGame('TRAINEXPRESS')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-blue-600 shadow-[0_0_30px_rgba(59,130,246,0.3)]" style={{background:'linear-gradient(135deg,#0f172a,#1e3a5f)'}}>
-            <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:-translate-x-3 transition-transform">🚂</div>
-            <h2 className="text-3xl font-black text-blue-300 mb-2">Train Express</h2>
-            <p className="text-blue-500 font-bold text-sm mb-6 pr-8">Answer correctly for full steam ahead! Wrong answer hits emergency brakes. Reach the station to WIN! 🏁</p>
-            <div className="bg-blue-600 text-white w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Play size={14}/> Board Train</div>
-          </button>
-        </div>
+        {/* --- BOARD GAMES & GIRLS ONLY (ONLY FOR SOLO) --- */}
+        {!groupExamId && (
+          <>
+            {/* --- BOARD GAMES --- */}
+            <h3 className="w-full max-w-6xl text-left text-xl font-black text-emerald-400 mb-4 mt-12 tracking-widest uppercase border-b-2 border-emerald-800 pb-2">Board Games 🎲</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mb-12">
+              <button onClick={() => setSelectedGame('SNAKELADDERGAME')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-indigo-500 shadow-[0_0_30px_rgba(99,102,241,0.3)]" style={{background:'linear-gradient(135deg,#1e1b4b,#312e81)'}}>
+                <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">🐍</div>
+                <h2 className="text-3xl font-black text-indigo-200 mb-2">Snakes &amp; Ladders</h2>
+                <p className="text-indigo-400 font-bold text-sm mb-6 pr-8">Answer correctly to climb the ladder! Wrong answer and a snake bites you back!</p>
+              </button>
+              {/* HEIST MASTER */}
+              <button onClick={() => setSelectedGame('HEISTMASTER')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-yellow-600 shadow-[0_0_30px_rgba(251,191,36,0.3)]" style={{background:'linear-gradient(135deg,#1c1917,#292524)'}}>
+                <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">🔐</div>
+                <h2 className="text-3xl font-black text-yellow-400 mb-2">Heist Master</h2>
+                <p className="text-yellow-700 font-bold text-sm mb-6 pr-8">Crack the vault! Answer questions to click tumblers. 3 alarms = BUSTED! ⏱️</p>
+                <div className="bg-yellow-500 text-black w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Play size={14}/> Start Heist</div>
+              </button>
+              {/* TRAIN EXPRESS */}
+              <button onClick={() => setSelectedGame('TRAINEXPRESS')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-blue-600 shadow-[0_0_30px_rgba(59,130,246,0.3)]" style={{background:'linear-gradient(135deg,#0f172a,#1e3a5f)'}}>
+                <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:-translate-x-3 transition-transform">🚂</div>
+                <h2 className="text-3xl font-black text-blue-300 mb-2">Train Express</h2>
+                <p className="text-blue-500 font-bold text-sm mb-6 pr-8">Answer correctly for full steam ahead! Wrong answer hits emergency brakes. Reach the station to WIN! 🏁</p>
+                <div className="bg-blue-600 text-white w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Play size={14}/> Board Train</div>
+              </button>
+            </div>
 
-        {/* --- GIRLS ONLY MODES --- */}
-        <h3 className="w-full max-w-6xl text-left text-xl font-black text-pink-400 mb-4 mt-12 tracking-widest uppercase border-b-2 border-pink-800 pb-2" style={{textShadow:'0 0 10px #f9a8d4'}}>Girls Only ✨</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-6xl mb-12">
-          {/* GLAMOUR */}
-          <button onClick={() => setSelectedGame('GLAMOUR')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-pink-500 shadow-[0_0_30px_rgba(236,72,153,0.3)]" style={{background:'linear-gradient(135deg,#fce7f3,#fbcfe8)'}}>
-            <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">💄</div>
-            <h2 className="text-2xl font-black text-pink-800 mb-2">Glamour Studio</h2>
-            <p className="text-pink-600 font-bold text-sm mb-6 pr-8">Create stunning makeup looks & earn points!</p>
-            <div className="bg-pink-500 text-white w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Sparkles size={14}/> Glam Up</div>
-          </button>
-          {/* FASHION */}
-          <button onClick={() => setSelectedGame('FASHION')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-purple-500 shadow-[0_0_30px_rgba(168,85,247,0.3)]" style={{background:'linear-gradient(135deg,#f3e8ff,#e9d5ff)'}}>
-            <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">👗</div>
-            <h2 className="text-2xl font-black text-purple-800 mb-2">Fashion Runway</h2>
-            <p className="text-purple-600 font-bold text-sm mb-6 pr-8">Dress your avatar & walk the runway!</p>
-            <div className="bg-purple-500 text-white w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Star size={14}/> Strut</div>
-          </button>
-          {/* PRINCESS RUN */}
-          <button onClick={() => setSelectedGame('PRINCESSRUN')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-yellow-400 shadow-[0_0_30px_rgba(250,204,21,0.3)]" style={{background:'linear-gradient(135deg,#fef9c3,#fef08a)'}}>
-            <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:-translate-y-4 transition-transform">👸</div>
-            <h2 className="text-2xl font-black text-yellow-800 mb-2">Princess Run</h2>
-            <p className="text-yellow-700 font-bold text-sm mb-6 pr-8">Race through enchanted castles! Collect magic stars!</p>
-            <div className="bg-yellow-400 text-yellow-900 w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Play size={14}/> Run</div>
-          </button>
-          {/* MAGIC POTION */}
-          <button onClick={() => setSelectedGame('MAGICPOTION')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-purple-600 shadow-[0_0_30px_rgba(168,85,247,0.4)]" style={{background:'linear-gradient(135deg,#1a0533,#2d0a4e)'}}>
-            <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">🔮</div>
-            <h2 className="text-2xl font-black text-purple-200 mb-1">Magic Potion</h2>
-            <p className="text-xs font-black text-purple-500 mb-2 uppercase tracking-widest">Witch's Cauldron ✨</p>
-            <p className="text-purple-400 font-bold text-sm mb-6 pr-8">Drop magical ingredients into the cauldron! Brew a powerful spell to win!</p>
-            <div className="w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2 text-purple-200 border border-purple-500" style={{background:'rgba(88,28,135,0.5)'}}><Sparkles size={14}/> Brew Spell</div>
-          </button>
-        </div>
+            {/* --- GIRLS ONLY MODES --- */}
+            <h3 className="w-full max-w-6xl text-left text-xl font-black text-pink-400 mb-4 mt-12 tracking-widest uppercase border-b-2 border-pink-800 pb-2" style={{textShadow:'0 0 10px #f9a8d4'}}>Girls Only ✨</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-6xl mb-12">
+              {/* GLAMOUR */}
+              <button onClick={() => setSelectedGame('GLAMOUR')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-pink-500 shadow-[0_0_30px_rgba(236,72,153,0.3)]" style={{background:'linear-gradient(135deg,#fce7f3,#fbcfe8)'}}>
+                <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">💄</div>
+                <h2 className="text-2xl font-black text-pink-800 mb-2">Glamour Studio</h2>
+                <p className="text-pink-600 font-bold text-sm mb-6 pr-8">Create stunning makeup looks & earn points!</p>
+                <div className="bg-pink-500 text-white w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Sparkles size={14}/> Glam Up</div>
+              </button>
+              {/* FASHION */}
+              <button onClick={() => setSelectedGame('FASHION')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-purple-500 shadow-[0_0_30px_rgba(168,85,247,0.3)]" style={{background:'linear-gradient(135deg,#f3e8ff,#e9d5ff)'}}>
+                <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">👗</div>
+                <h2 className="text-2xl font-black text-purple-800 mb-2">Fashion Runway</h2>
+                <p className="text-purple-600 font-bold text-sm mb-6 pr-8">Dress your avatar & walk the runway!</p>
+                <div className="bg-purple-500 text-white w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Star size={14}/> Strut</div>
+              </button>
+              {/* PRINCESS RUN */}
+              <button onClick={() => setSelectedGame('PRINCESSRUN')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-yellow-400 shadow-[0_0_30px_rgba(250,204,21,0.3)]" style={{background:'linear-gradient(135deg,#fef9c3,#fef08a)'}}>
+                <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:-translate-y-4 transition-transform">👸</div>
+                <h2 className="text-2xl font-black text-yellow-800 mb-2">Princess Run</h2>
+                <p className="text-yellow-700 font-bold text-sm mb-6 pr-8">Race through enchanted castles! Collect magic stars!</p>
+                <div className="bg-yellow-400 text-yellow-900 w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2"><Play size={14}/> Run</div>
+              </button>
+              {/* MAGIC POTION */}
+              <button onClick={() => setSelectedGame('MAGICPOTION')} className="group relative overflow-hidden rounded-[2rem] p-8 text-left transition-all hover:scale-[1.02] border-b-8 border-purple-600 shadow-[0_0_30px_rgba(168,85,247,0.4)]" style={{background:'linear-gradient(135deg,#1a0533,#2d0a4e)'}}>
+                <div className="absolute -right-4 -bottom-4 text-[100px] opacity-20 group-hover:rotate-12 transition-transform">🔮</div>
+                <h2 className="text-2xl font-black text-purple-200 mb-1">Magic Potion</h2>
+                <p className="text-xs font-black text-purple-500 mb-2 uppercase tracking-widest">Witch's Cauldron ✨</p>
+                <p className="text-purple-400 font-bold text-sm mb-6 pr-8">Drop magical ingredients into the cauldron! Brew a powerful spell to win!</p>
+                <div className="w-fit px-4 py-2 rounded-full font-black uppercase text-xs flex items-center gap-2 text-purple-200 border border-purple-500" style={{background:'rgba(88,28,135,0.5)'}}><Sparkles size={14}/> Brew Spell</div>
+              </button>
+            </div>
+          </>
+        )}
 
-        <button onClick={onClose} className="mt-4 mb-8 text-slate-500 hover:text-white font-bold uppercase text-sm flex items-center gap-2">
+        <button onClick={handleExit} className="mt-4 mb-8 text-slate-500 hover:text-white font-bold uppercase text-sm flex items-center gap-2">
           <ArrowLeft size={16} /> Exit Arcade
         </button>
       </div>
     );
   }
 
-  return <GameEngine mode={selectedGame} onBack={() => setSelectedGame(null)} onClose={onClose} />;
+  return <GameEngine mode={selectedGame} onBack={() => setSelectedGame(null)} onClose={handleExit} />;
 }
 
 
 /* =========================================================================
    UNIVERSAL GAME ENGINE
 ========================================================================= */
-function GameEngine({ mode, onBack, onClose }) {
+function GameEngine({ mode, onBack, onClose, groupExamId }) {
+  const navigate = useNavigate();
   const [exams, setExams] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [state, setState] = useState('MENU'); 
   
   const [hp, setHp] = useState(3);
   const [score, setScore] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
   const [progress, setProgress] = useState(0); 
   const [qIndex, setQIndex] = useState(0);
   const [speed, setSpeed] = useState(1);
@@ -189,8 +206,20 @@ function GameEngine({ mode, onBack, onClose }) {
   const runTimer = useRef(null);
 
   useEffect(() => {
-    api.get("/user/exams").then(res => setExams(res.data || [])).catch(() => {});
-  }, []);
+    if (groupExamId) {
+      api.get(`/group-exam/${groupExamId}`)
+        .then(res => {
+          const topicId = res.data.topicId;
+          startGame(topicId);
+        })
+        .catch(err => {
+          alert("Error loading group exam details: " + err.message);
+          onBack();
+        });
+    } else {
+      api.get("/user/topics/all").then(res => setExams(res.data || [])).catch(() => {});
+    }
+  }, [groupExamId]);
 
   useEffect(() => {
     if (state === 'PLAYING') {
@@ -212,10 +241,24 @@ function GameEngine({ mode, onBack, onClose }) {
     return () => clearInterval(runTimer.current);
   }, [state, speed, qIndex, questions.length, isHardcore]);
 
+  const handleGroupSubmit = async (finalScore, finalAttempted) => {
+    try {
+      await api.post(`/group-exam/${groupExamId}/submit`, {
+        score: finalScore,
+        attempted: finalAttempted,
+        timeTaken: 0
+      });
+      navigate(`/group-exams/${groupExamId}/leaderboard`);
+    } catch (err) {
+      alert("Failed to submit group exam: " + (err.response?.data?.message || err.message));
+      navigate("/group-exams");
+    }
+  };
+
   const startGame = async (examId) => {
     setState('LOADING');
     try {
-      const res = await api.get(`/user/questions?topicId=${examId}`);
+      const res = await api.get(`/user/questions/game?topicId=${examId}`);
       const qs = (res.data || []).sort(() => Math.random() - 0.5).slice(0, 15);
       if (qs.length === 0) throw new Error("No data found");
       
@@ -223,6 +266,7 @@ function GameEngine({ mode, onBack, onClose }) {
       setQIndex(0);
       setHp(3);
       setScore(0);
+      setCorrectCount(0);
       setProgress(0);
       setSpeed(1);
       setState('PLAYING');
@@ -236,7 +280,10 @@ function GameEngine({ mode, onBack, onClose }) {
     const q = questions[qIndex];
     const isCorrect = choice === q.correct || String(choice) === String(q.correct) || q.options[choice] === q.correct || choice === q.correctAnswer || String(choice) === String(q.correctAnswer);
       
+    let newCorrect = correctCount;
     if (isCorrect) {
+      newCorrect = correctCount + 1;
+      setCorrectCount(newCorrect);
       setScore(c => c + (isHardcore ? 666 : 150) * speed);
       setSpeed(s => Math.min(s + (isHardcore ? 0.3 : 0.2), isHardcore ? 4 : 3)); 
       setFeedbackAnim('success'); 
@@ -246,16 +293,30 @@ function GameEngine({ mode, onBack, onClose }) {
       setFeedbackAnim('fail'); 
     }
 
-    setState('PLAYING');
-    setQIndex(q => q + 1);
+    const nextIdx = qIndex + 1;
+    setQIndex(nextIdx);
 
     if (!isCorrect && hp <= 1) {
-      setTimeout(() => setState('GAMEOVER'), 800);
+      setTimeout(() => {
+        if (groupExamId) {
+          handleGroupSubmit(newCorrect, nextIdx);
+        } else {
+          setState('GAMEOVER');
+        }
+      }, 800);
       return;
     }
-    if (qIndex + 1 >= questions.length) {
-      setTimeout(() => setState('WIN'), 1500);
+    if (nextIdx >= questions.length) {
+      setTimeout(() => {
+        if (groupExamId) {
+          handleGroupSubmit(newCorrect, questions.length);
+        } else {
+          setState('WIN');
+        }
+      }, 1500);
+      return;
     }
+    setState('PLAYING');
     setTimeout(() => setFeedbackAnim(null), 1000);
   };
 

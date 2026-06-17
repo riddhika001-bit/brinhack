@@ -11,7 +11,7 @@ import { ArrowLeft, Play, RefreshCw } from "lucide-react";
  */
 
 export default function TrainExpress({ onBack }) {
-  const [exams, setExams] = useState([]);
+  const [topics, setTopics] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [qIndex, setQIndex] = useState(0);
   const [journey, setJourney] = useState(0);   // 0-100
@@ -20,7 +20,7 @@ export default function TrainExpress({ onBack }) {
   const [score, setScore]     = useState(0);
   const [smokeActive, setSmokeActive] = useState(false);
   const [sparkActive, setSparkActive] = useState(false);
-  const [selectedExam, setSelectedExam] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
   const [bgOffset, setBgOffset] = useState(0);
   const [trainShake, setTrainShake] = useState(false);
   const [question, setQuestion] = useState(null);
@@ -30,7 +30,7 @@ export default function TrainExpress({ onBack }) {
   journeyRef.current = journey;
 
   useEffect(() => {
-    api.get("/user/exams").then(r => setExams(r.data || [])).catch(() => {});
+    api.get("/user/topics/all").then(r => setTopics(r.data || [])).catch(() => {});
   }, []);
 
   // BG scroll animation
@@ -45,13 +45,16 @@ export default function TrainExpress({ onBack }) {
     return () => clearInterval(animRef.current);
   }, [state, speed]);
 
-  const startGame = async (exam) => {
-    setSelectedExam(exam);
+  const startGame = async (topic) => {
+    setSelectedTopic(topic);
     setState("LOADING");
     try {
-      const res = await api.get(`/user/questions?topicId=${exam.id}`);
-      const qs = (res.data || []).sort(() => Math.random() - 0.5).slice(0, 20);
-      if (!qs.length) throw new Error("No questions found");
+      const res = await api.get(`/user/questions/game?topicId=${topic.id}`);
+      const qs = (res.data || [])
+        .filter(q => q.options && q.options.length > 0)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 20);
+      if (!qs.length) throw new Error("No MCQ questions found for this topic");
       setQuestions(qs);
       setQIndex(0);
       setJourney(0);
@@ -124,11 +127,11 @@ export default function TrainExpress({ onBack }) {
 
       <h2 className="text-white font-black text-lg mb-4 uppercase tracking-widest">Select Destination</h2>
       <div className="grid grid-cols-1 gap-3 w-full max-w-md">
-        {exams.length === 0 && <p className="text-blue-500 animate-pulse text-center">Loading routes...</p>}
-        {exams.map(ex => (
-          <button key={ex.id} onClick={() => startGame(ex)}
+        {topics.length === 0 && <p className="text-blue-500 animate-pulse text-center">Loading routes...</p>}
+        {topics.map(t => (
+          <button key={t.id} onClick={() => startGame(t)}
             className="w-full p-4 border border-blue-800 hover:border-blue-400 bg-blue-950/40 hover:bg-blue-900/50 text-blue-200 font-black text-left rounded-xl flex items-center justify-between transition-all active:scale-95">
-            <span>🏁 {ex.name}</span>
+            <span>🏁 {t.name}</span>
             <Play size={18} className="text-blue-400" />
           </button>
         ))}
@@ -156,7 +159,7 @@ export default function TrainExpress({ onBack }) {
         <div className="text-slate-400 text-sm font-bold">Questions Answered: {qIndex}</div>
       </div>
       <div className="flex gap-4 w-full max-w-sm">
-        <button onClick={() => startGame(selectedExam)} className="flex-1 py-4 bg-blue-600 hover:bg-blue-500 text-white font-black rounded-2xl flex items-center justify-center gap-2">
+        <button onClick={() => startGame(selectedTopic)} className="flex-1 py-4 bg-blue-600 hover:bg-blue-500 text-white font-black rounded-2xl flex items-center justify-center gap-2">
           <RefreshCw size={18} /> New Journey
         </button>
         <button onClick={onBack} className="flex-1 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl flex items-center justify-center gap-2">

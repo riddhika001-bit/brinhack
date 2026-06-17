@@ -59,19 +59,35 @@ public class AiTeacherService {
         String performanceData = buildPerformanceData(user, attempts);
         String fullPrompt      = buildTeacherPrompt(performanceData, studentQuestion);
 
-        // Try OpenRouter first, fallback to Ollama
+        String mode = com.chat.config.AiRoutingConfig.getActiveMode();
         String response = "";
-        try {
-            response = openRouter.call(fullPrompt);
-        } catch (Exception e) {
-            System.out.println("OpenRouter failed, trying Ollama...");
-        }
 
-        if (response == null || response.isBlank()) {
+        if ("openrouter".equals(mode)) {
+            try {
+                response = openRouter.call(fullPrompt);
+            } catch (Exception e) {
+                System.out.println("OpenRouter failed: " + e.getMessage());
+            }
+        } else if ("ollama".equals(mode)) {
             try {
                 response = ollama.call(fullPrompt);
             } catch (Exception e) {
-                System.out.println("Ollama also failed: " + e.getMessage());
+                System.out.println("Ollama failed: " + e.getMessage());
+            }
+        } else {
+            // Try OpenRouter first, fallback to Ollama
+            try {
+                response = openRouter.call(fullPrompt);
+            } catch (Exception e) {
+                System.out.println("OpenRouter failed, trying Ollama...");
+            }
+
+            if (response == null || response.isBlank()) {
+                try {
+                    response = ollama.call(fullPrompt);
+                } catch (Exception e) {
+                    System.out.println("Ollama also failed: " + e.getMessage());
+                }
             }
         }
 

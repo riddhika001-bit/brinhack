@@ -1,11 +1,13 @@
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import api from "../../Api/axios";
 import { useTranslation } from "react-i18next";
+import { ThemeCtx, THEMES } from "../ThemeCtx";
 
 const UserNavbar = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { themeKey, setTheme } = useContext(ThemeCtx);
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -47,14 +49,15 @@ const UserNavbar = ({ onMenuClick }) => {
         .unv-bar {
           position: sticky; top: 0; z-index: 100;
           height: 64px;
-          background: rgba(255,255,255,.82);
+          background: var(--theme-nav-bg, rgba(255,255,255,.82));
           backdrop-filter: blur(28px) saturate(200%);
           -webkit-backdrop-filter: blur(28px) saturate(200%);
-          border-bottom: 1.5px solid rgba(99,102,241,.12);
+          border-bottom: 1.5px solid var(--theme-nav-border, rgba(99,102,241,.12));
           padding: 0 24px;
           display: flex; align-items: center; justify-content: space-between; gap: 14px;
           font-family: 'Plus Jakarta Sans', sans-serif;
-          box-shadow: 0 2px 24px rgba(99,102,241,.07), inset 0 -1px 0 rgba(255,255,255,.6);
+          box-shadow: var(--theme-nav-shadow, 0 2px 24px rgba(99,102,241,.07)), inset 0 -1px 0 rgba(255,255,255,.6);
+          transition: background .4s ease, border-color .4s ease, box-shadow .4s ease;
         }
 
         /* hamburger */
@@ -69,7 +72,7 @@ const UserNavbar = ({ onMenuClick }) => {
         /* logo */
         .unv-logo {
           font-size: 18px; font-weight: 900; letter-spacing: -.04em;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4);
+          background: var(--theme-avatar-grad, linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4));
           -webkit-background-clip: text; -webkit-text-fill-color: transparent;
           background-clip: text; cursor: pointer; user-select: none; flex-shrink: 0;
           transition: opacity .2s;
@@ -143,7 +146,7 @@ const UserNavbar = ({ onMenuClick }) => {
 
         .unv-avatar {
           width: 38px; height: 38px; border-radius: 50%;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          background: var(--theme-avatar-grad, linear-gradient(135deg, #6366f1, #8b5cf6));
           color: #fff; font-size: 15px; font-weight: 800;
           display: flex; align-items: center; justify-content: center;
           cursor: pointer; user-select: none; flex-shrink: 0;
@@ -155,29 +158,81 @@ const UserNavbar = ({ onMenuClick }) => {
         /* user menu */
         .unv-menu {
           position: absolute; right: 0; top: calc(100% + 10px);
-          background: rgba(255,255,255,.96); border: 1.5px solid rgba(99,102,241,.14);
+          background: var(--surf, rgba(255,255,255,.96)); border: 1.5px solid var(--border, rgba(99,102,241,.14));
           border-radius: 18px; box-shadow: 0 10px 40px rgba(99,102,241,.18);
-          overflow: hidden; min-width: 180px; z-index: 300;
+          overflow: hidden; width: 280px; z-index: 300;
           backdrop-filter: blur(24px);
           animation: unvDropIn .18s ease;
         }
         .unv-menu-header {
-          padding: 14px 16px 10px; border-bottom: 1px solid rgba(99,102,241,.09);
-          background: rgba(238,240,255,.5);
+          padding: 14px 16px 10px; border-bottom: 1px solid var(--border, rgba(99,102,241,.09));
+          background: var(--surf2, rgba(238,240,255,.5));
         }
-        .unv-menu-header-name { font-size: 14px; font-weight: 800; color: #1e1b4b; }
-        .unv-menu-header-role { font-size: 11.5px; color: rgba(99,102,241,.5); font-weight: 500; margin-top: 2px; }
+        .unv-menu-header-name { font-size: 14px; font-weight: 800; color: var(--text, #1e1b4b); }
+        .unv-menu-header-role { font-size: 11.5px; color: var(--text2, rgba(99,102,241,.5)); font-weight: 500; margin-top: 2px; }
         .unv-menu-item {
           display: flex; align-items: center; gap: 10px; width: 100%;
           text-align: left; padding: 12px 16px;
           font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 600;
-          color: #1e1b4b; background: none; border: none; cursor: pointer;
-          transition: background .15s; border-bottom: 1px solid rgba(99,102,241,.07);
+          color: var(--text, #1e1b4b); background: none; border: none; cursor: pointer;
+          transition: background .15s; border-bottom: 1px solid var(--border, rgba(99,102,241,.07));
         }
         .unv-menu-item:last-child { border-bottom: none; }
-        .unv-menu-item:hover { background: rgba(99,102,241,.07); }
+        .unv-menu-item:hover { background: var(--surf2, rgba(99,102,241,.07)); }
         .unv-menu-item.danger { color: #dc2626; }
         .unv-menu-item.danger:hover { background: rgba(220,38,38,.06); }
+
+        /* ── Theme picker ── */
+        .unv-theme-section {
+          padding: 10px 16px 14px;
+          border-bottom: 1px solid var(--border, rgba(99,102,241,.07));
+        }
+        .unv-theme-label {
+          font-size: 10px; font-weight: 800; text-transform: uppercase;
+          letter-spacing: 1.5px; color: var(--text2, #5a6490);
+          margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+        }
+        .unv-theme-grid {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .unv-theme-btn {
+          display: flex; flex-direction: column; align-items: center; gap: 4px;
+          padding: 8px 4px; border-radius: 12px; border: 1.5px solid transparent;
+          background: none; cursor: pointer; transition: all .2s;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .unv-theme-btn:hover {
+          background: var(--surf2, rgba(99,102,241,.06));
+          border-color: var(--border, rgba(99,102,241,.15));
+          transform: translateY(-2px);
+        }
+        .unv-theme-btn.active {
+          background: var(--surf2, rgba(99,102,241,.1));
+          border-color: var(--accent, #6366f1);
+          box-shadow: 0 2px 12px rgba(99,102,241,.15);
+        }
+        .unv-theme-orb {
+          width: 32px; height: 32px; border-radius: 50%;
+          position: relative; overflow: hidden;
+          box-shadow: 0 2px 8px rgba(0,0,0,.15);
+          transition: transform .2s;
+        }
+        .unv-theme-btn:hover .unv-theme-orb { transform: scale(1.12); }
+        .unv-theme-btn.active .unv-theme-orb {
+          box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--accent, #6366f1), 0 2px 12px rgba(99,102,241,.25);
+        }
+        .unv-theme-name {
+          font-size: 9.5px; font-weight: 700; color: var(--text2, #5a6490);
+          transition: color .2s; white-space: normal; text-align: center;
+          word-break: break-word; line-height: 1.15; max-width: 100%;
+        }
+        .unv-theme-btn.active .unv-theme-name { color: var(--accent, #6366f1); }
+        .unv-theme-check {
+          position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+          background: rgba(0,0,0,.25); color: #fff; font-size: 14px; font-weight: 900;
+          opacity: 0; transition: opacity .2s;
+        }
+        .unv-theme-btn.active .unv-theme-check { opacity: 1; }
       `}</style>
 
       <nav className="unv-bar">
@@ -242,7 +297,7 @@ const UserNavbar = ({ onMenuClick }) => {
         {/* Right */}
         <div className="unv-right">
           <select
-            value={i18n.language}
+            value={i18n.language ? (i18n.language.startsWith("hi") ? "hi" : i18n.language.startsWith("kan") || i18n.language.startsWith("kn") ? "kan" : "en") : "en"}
             onChange={(e) => changeLanguage(e.target.value)}
             className="unv-lang">
             <option value="en">English</option>
@@ -264,6 +319,30 @@ const UserNavbar = ({ onMenuClick }) => {
                 <div className="unv-menu-header-name">{name}</div>
                 <div className="unv-menu-header-role">Student</div>
               </div>
+
+              {/* ── Theme Picker ── */}
+              <div className="unv-theme-section">
+                <div className="unv-theme-label">🎨 Theme</div>
+                <div className="unv-theme-grid">
+                  {Object.entries(THEMES).map(([key, th]) => (
+                    <button
+                      key={key}
+                      className={`unv-theme-btn${themeKey === key ? " active" : ""}`}
+                      onClick={() => setTheme(key)}
+                      title={th.name}
+                    >
+                      <div
+                        className="unv-theme-orb"
+                        style={{ background: th.avatarGrad }}
+                      >
+                        <div className="unv-theme-check">✓</div>
+                      </div>
+                      <span className="unv-theme-name">{th.emoji} {th.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <button
                 className="unv-menu-item"
                 onClick={() => {
@@ -286,3 +365,4 @@ const UserNavbar = ({ onMenuClick }) => {
 };
 
 export default UserNavbar;
+

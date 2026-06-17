@@ -1,0 +1,10 @@
+{
+  "name": "brinhack-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npm start --prefix mock",
+    "build": "npm run build --prefix mock",
+    "test": "npm run test --prefix mock"
+  }
+}

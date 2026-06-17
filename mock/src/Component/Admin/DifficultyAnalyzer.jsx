@@ -155,7 +155,7 @@ export default function DifficultyAnalyzer() {
           {/* ── OVERVIEW STATS ── */}
           <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
             {[
-              { label: "Total Questions", val: totalQs, color: "#2563eb", bg: "rgba(37,99,235,.07)" },
+              { label: "Total Questions", val: totalQs, color: "#2563eb", bg: "#eff6ff" },
               { label: "Easy", val: diffMap.EASY, color: "#10b981", bg: "#f0fdf4" },
               { label: "Medium", val: diffMap.MEDIUM, color: "#f59e0b", bg: "#fffbeb" },
               { label: "Difficult", val: diffMap.DIFFICULT, color: "#ef4444", bg: "#fff1f2" },

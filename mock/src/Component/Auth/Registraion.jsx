@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import api from "../Api/axios";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "../common/LanguageSwitcher";
 
 /* Password strength scorer */
 const scorePassword = (pw) => {
@@ -392,6 +393,9 @@ const Registration = () => {
       `}</style>
 
       <div className="rx-root">
+        <div style={{ position: "absolute", top: 20, right: 20, zIndex: 100 }}>
+          <LanguageSwitcher />
+        </div>
         <div className="rx-mesh">
           <div className="rx-orb rx-o1"/><div className="rx-orb rx-o2"/>
           <div className="rx-orb rx-o3"/><div className="rx-orb rx-o4"/>
@@ -444,15 +448,15 @@ const Registration = () => {
               <div className="rx-hdr">
                 <div className="rx-hdr-icon">✨</div>
                 <div>
-                  <h2 className="rx-hdr-title">Create Account</h2>
-                  <p className="rx-hdr-sub">Join ExamPrep — it's free</p>
+                  <h2 className="rx-hdr-title">{t("auth.registerTitle", "Create Account")}</h2>
+                  <p className="rx-hdr-sub">{t("auth.registerSubtitle", "Join ExamPrep — it's free")}</p>
                 </div>
               </div>
 
               {/* form completion progress */}
               <div className="rx-progress-wrap">
                 <div className="rx-progress-top">
-                  <span className="rx-progress-label">Profile completion</span>
+                  <span className="rx-progress-label">{t("auth.profileCompletion", "Profile completion")}</span>
                   <span className="rx-progress-pct">{progressPct}%</span>
                 </div>
                 <div className="rx-progress-track">
@@ -461,7 +465,7 @@ const Registration = () => {
               </div>
 
               {error   && <div className="rx-err">⚠️ {error}</div>}
-              {success && <div className="rx-success">🎉 Account created! Redirecting to login…</div>}
+              {success && <div className="rx-success">🎉 {t("auth.registerSuccess", "Account created! Redirecting to login…")}</div>}
 
               {/* fields */}
               {FIELDS.map(({ name, label, type, icon, ac }, idx) => {
@@ -469,6 +473,8 @@ const Registration = () => {
                 const isDone    = !!form[name] && !focused[name];
                 const showEye   = name === "password";
                 const inputType = showEye ? (showPass ? "text" : "password") : type;
+                const labelKey  = name === "name" ? "auth.name" : name === "phone" ? "auth.phone" : `auth.${name}`;
+                const translatedLabel = t(labelKey, label);
 
                 return (
                   <div key={name} className="rx-field"
@@ -483,11 +489,11 @@ const Registration = () => {
                         onChange={onChange}
                         onFocus={() => setFocused(p => ({ ...p, [name]: true }))}
                         onBlur={()  => setFocused(p => ({ ...p, [name]: false }))}
-                        placeholder={label}
+                        placeholder={translatedLabel}
                         required
                         autoComplete={ac}
                       />
-                      <label className={`rx-label${isActive ? " up" : ""}`}>{label}</label>
+                      <label className={`rx-label${isActive ? " up" : ""}`}>{translatedLabel}</label>
 
                       {showEye ? (
                         <button type="button" className="rx-eye"
@@ -532,8 +538,7 @@ const Registration = () => {
 
               {/* terms */}
               <p className="rx-terms">
-                By creating an account you agree to our{" "}
-                <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+                {t("auth.termsAgreement", "By creating an account you agree to our")} <a href="#terms">{t("auth.termsOfService", "Terms of Service")}</a> {t("common.and", "and")} <a href="#privacy">{t("auth.privacyPolicy", "Privacy Policy")}</a>.
               </p>
 
               <button
@@ -541,17 +546,17 @@ const Registration = () => {
                 className={`rx-btn${success ? " done" : ""}`}
                 disabled={loading || success}
               >
-                {loading  ? <><span className="rx-spin"/> Creating account…</>
-                : success ? <>🎉 Account Created!</>
-                :           <>Create Account →</>}
+                {loading  ? <><span className="rx-spin"/> {t("auth.creatingAccount", "Creating account…")}</>
+                : success ? <>{t("auth.accountCreated", "🎉 Account Created!")}</>
+                :           <>{t("auth.registerTitle", "Create Account")} →</>}
               </button>
 
               <div className="rx-divider">
-                <span className="rx-div-line"/><span className="rx-div-txt">already a member?</span><span className="rx-div-line"/>
+                <span className="rx-div-line"/><span className="rx-div-txt">{t("auth.alreadyMember", "already a member?")}</span><span className="rx-div-line"/>
               </div>
 
               <Link to="/login" className="rx-login-link">
-                <span>Have an account?</span> Sign In Instead →
+                <span>{t("auth.haveAccount", "Have an account?")}</span> {t("common.login", "Sign In Instead")} →
               </Link>
 
             </form>

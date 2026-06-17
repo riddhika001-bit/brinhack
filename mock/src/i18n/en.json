@@ -1,10 +1,9 @@
 {
   "common": {
-    "send": "Send",
-    "back": "Back",
-    "student": "Student"
+    "loading": "Loading...",
+    "register": "Register",
+    "login": "Login"
   },
-
   "auth": {
     "loginTitle": "Login",
     "registerTitle": "Register",
@@ -15,47 +14,39 @@
     "noAccount": "Don’t have an account?",
     "haveAccount": "Already have an account?"
   },
-
   "navbar": {
     "search": "Search exams...",
     "logout": "Logout",
     "toggleTheme": "Toggle theme"
   },
-
   "sidebar": {
     "dashboard": "Dashboard",
     "allExams": "All Exams",
     "progress": "Progress",
     "history": "Test History",
     "groupExams": "Group Exams",
-    "realExams" : "Real Exams",
-    "Ranking": "Ranking"
+    "realExams": "Real Exams",
+    "Ranking": "Ranking",
+    "questGame": "Quest Game",
+    "achievements": "Achievements",
+    "studyPlanner": "Study Planner"
   },
-
   "exam": {
     "subjects": "Subjects",
     "topics": "Topics",
     "start": "Start"
   },
-
   "cards": {
     "subjectsCount": "{{count}} Subjects",
     "topicsCount": "{{count}} Topics",
     "questionsCount": "{{count}} Questions"
   },
-
   "mock": {
-    "pencil": "Pencil",
-    "eraser": "Eraser",
-    "clear": "Clear",
-    "previous": "Previous",
-    "next": "Next",
-    "markReview": "Mark for Review",
-    "submit": "Submit",
-    "questions": "Questions",
-    "strategyRisk": "Strategy Risk"
+    "warning": "Warning",
+    "autosubmit": "Multiple violations detected. Test auto-submitted.",
+    "genericViolation": "Violation detected",
+    "violations": "Violations"
   },
-
   "progress": {
     "title": "Your Progress 📊",
     "attempts": "Attempts",
@@ -66,7 +57,6 @@
     "topicWise": "Topic-wise Performance",
     "readiness": "Readiness"
   },
-
   "group": {
     "loadingLobby": "Loading lobby...",
     "lobbyTitle": "Group Lobby",
@@ -77,9 +67,7 @@
     "onlyHost": "Only host can start the exam",
     "myGroups": "My Groups",
     "inviteCode": "Invite Code"
-
   },
-
   "leaderboard": {
     "title": "Leaderboard",
     "rank": "Rank",
@@ -87,7 +75,6 @@
     "correctAttempted": "Correct / Attempted",
     "time": "Time"
   },
-
   "ai": {
     "title": "Mock AI Assistant",
     "thinking": "AI thinking...",
@@ -97,7 +84,6 @@
     "welcomeFirst": "👋 Hi {{name}}! Welcome to Mock AI Assistant.\nI’ll help you prepare smartly, improve weak subjects, and crack your exam.",
     "welcomeBack": "👋 Welcome back {{name}}! How may I help you today?"
   },
-
   "result": {
     "title": "Test Result",
     "noResult": "No result found",
@@ -113,7 +99,6 @@
     "aiGenerating": "AI is generating recommendations...",
     "retry": "Re-attempt Test"
   },
-
   "history": {
     "title": "Test History 🕒",
     "date": "Date",
@@ -126,7 +111,6 @@
     "score": "Score %",
     "empty": "No test attempts yet."
   },
-
   "charts": {
     "noData": "No attempts yet. Take a test to see progress 📈",
     "score": "Score",
@@ -138,29 +122,32 @@
     "good": "Good (60–79)",
     "needsImprovement": "Needs Improvement (<60)"
   },
-
   "cheat": {
     "tabSwitch": "Tab switch detected"
   },
-
   "proctor": {
-    "cameraDenied": "Camera permission denied or camera busy",
-    "modelLoadFail": "Face detection models failed to load",
+    "cameraDenied": "Camera permission denied or camera is busy",
+    "modelLoadFail": "Failed to load face detection models",
     "noFace": "No face detected",
     "multipleFaces": "Multiple faces detected",
-    "faceShifted": "Face shifted"
+    "faceShifted": "Face shifted",
+    "eyeMovement": "Eye movement detected"
   },
-
-  
   "landing": {
     "brandPrimary": "Exam",
     "brandSecondary": "Prep",
-
     "login": "Login",
     "register": "Register",
     "startPractice": "Start Practice",
     "footer": "© 2026 ExamPrep. All rights reserved.",
-
+    "joinedBy": "Joined by",
+    "studentsThisYear": "students this year",
+    "stat": {
+      "questions": "Questions",
+      "exams": "Exams",
+      "pass rate": "Pass Rate",
+      "students": "Students"
+    },
     "slide1": {
       "title": "Prepare Smarter",
       "highlight": "AI Powered Learning",
@@ -172,7 +159,6 @@
         "Instant result insights"
       ]
     },
-
     "slide2": {
       "title": "Compete Together",
       "highlight": "Group Exams",
@@ -184,7 +170,6 @@
         "Auto start for all users"
       ]
     },
-
     "slide3": {
       "title": "Stay Focused",
       "highlight": "Proctored Exams",
@@ -197,29 +182,27 @@
       ]
     }
   },
-  
-
-  "mock": {
-    "warning": "Warning",
-    "autosubmit": "Multiple violations detected. Test auto-submitted.",
-    "genericViolation": "Violation detected",
-    "violations": "Violations"
-  },
   "antiCheat": {
     "tabSwitch": "Tab switch detected"
   },
-  "proctor": {
-    "cameraDenied": "Camera permission denied or camera is busy",
-    "modelLoadFail": "Failed to load face detection models",
-    "noFace": "No face detected",
-    "multipleFaces": "Multiple faces detected",
-    "faceShifted": "Face shifted"
-  },
-  "common": {
-    "loading": "Loading...",
-    "register": "Register",
-    "login": "Login"
+  "admin": {
+    "exam": "Exam Manager",
+    "subject": "Subject Manager",
+    "topic": "Topic Manager",
+    "question": "Question Manager",
+    "ai": "AI Generator",
+    "students": "Student Insights",
+    "overview": "Platform Overview",
+    "notifications": "Alert Center",
+    "live": "Live",
+    "navigation": "Navigation",
+    "superAdmin": "Super Admin",
+    "online": "Online",
+    "welcome": "Hi",
+    "logout": "Logout",
+    "searchPlaceholder": "Search pages...",
+    "aiservice": "AI Service Center",
+    "proctoring": "Proctoring Feed",
+    "engagement": "Student Engagement"
   }
-
-
 }

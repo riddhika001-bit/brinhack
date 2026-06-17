@@ -1,9 +1,10 @@
+import React from "react";
 import { useParams } from "react-router-dom";
-import MockTestPage from "../MockTest/MockTest";
+import ExamQuestGame from "../Game/ExamQuestGame";
 
 const GroupMockTest = () => {
   const { id } = useParams();
-  return <MockTestPage mode="GROUP" groupExamId={id} />;
+  return <ExamQuestGame groupExamId={id} />;
 };
 
 export default GroupMockTest;

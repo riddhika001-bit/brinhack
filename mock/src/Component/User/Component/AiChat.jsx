@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useTranslation } from "../translation";
+import { useTranslation } from "react-i18next";
 import api from "../../Api/axios";
 import { Gamepad2 } from "lucide-react";
 import ExamQuestGame from "../../Game/ExamQuestGame";
@@ -152,7 +152,7 @@ export function AiChatSlider({ open, onClose }) {
     }]);
     // focus input when panel opens
     setTimeout(() => inputRef.current?.focus(), 400);
-  }, [open]);
+  }, [open, t, username]);
 
   /* Auto-scroll */
   useEffect(() => {
@@ -230,7 +230,7 @@ export function AiChatSlider({ open, onClose }) {
         /* ── panel ── */
         .aic-panel {
           position: fixed; top: 0; right: 0; bottom: 0;
-          width: 390px; z-index: 299;
+          width: 480px; max-width: 100%; z-index: 299;
           display: flex; flex-direction: column;
           background: rgba(248,249,255,.96);
           backdrop-filter: blur(32px) saturate(220%);

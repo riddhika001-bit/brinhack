@@ -23,58 +23,49 @@ export function injectGlobalStyles() {
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       font-family: 'Plus Jakarta Sans', sans-serif !important;
-      background: #eef2ff;
-      color: #1e1b4b;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
     }
 
     :root {
-      /* Light palette */
-      --bg:          #eef2ff;
-      --bg2:         #e0e7ff;
-      --surface:     rgba(255,255,255,0.82);
-      --surface2:    rgba(255,255,255,0.55);
-      --surface3:    rgba(255,255,255,0.35);
-      --border:      rgba(99,102,241,0.14);
-      --border2:     rgba(99,102,241,0.22);
-      --text:        #1e1b4b;
-      --text2:       #4338ca;
-      --text3:       rgba(67,56,202,0.5);
-      --accent:      #6366f1;
-      --accent2:     #818cf8;
-      --accent3:     #f59e0b;
-      --pink:        #ec4899;
-      --cyan:        #06b6d4;
-      --green:       #10b981;
-      --danger:      #ef4444;
-      --violet:      #8b5cf6;
-      --grad-brand:  linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);
-      --grad-cyan:   linear-gradient(135deg,#6366f1,#06b6d4);
-      --grad-warm:   linear-gradient(135deg,#f59e0b,#ec4899);
-      --grad-green:  linear-gradient(135deg,#10b981,#06b6d4);
-      --shadow:      0 4px 24px rgba(99,102,241,0.12);
-      --shadow-lg:   0 12px 48px rgba(99,102,241,0.2);
-      --shadow-xl:   0 20px 60px rgba(99,102,241,0.25);
+      /* Alias admin-specific variables to dynamic theme variables */
+      --surface:     var(--surf);
+      --surface2:    var(--surf2);
+      --surface3:    var(--surf3);
+      --border2:     var(--border);
+      --text3:       var(--text2);
+      --accent2:     var(--violet);
+      --accent3:     var(--amber);
+      --pink:        var(--rose);
+      --danger:      var(--rose);
+      --grad-brand:  linear-gradient(135deg, var(--accent), var(--violet), var(--rose));
+      --grad-cyan:   linear-gradient(135deg, var(--accent), var(--cyan));
+      --grad-warm:   linear-gradient(135deg, var(--amber), var(--rose));
+      --grad-green:  linear-gradient(135deg, var(--green), var(--cyan));
+      --shadow:      0 4px 24px rgba(0,0,0,0.06);
+      --shadow-lg:   0 12px 48px rgba(0,0,0,0.1);
+      --shadow-xl:   0 20px 60px rgba(0,0,0,0.15);
       --glow-ind:    0 0 24px rgba(99,102,241,0.28);
     }
 
     /* Scrollbar */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.25); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
     /* ── Background Scene ── */
     .ep-scene {
       position: fixed; inset: 0; z-index: 0;
       overflow: hidden; pointer-events: none;
-      background: linear-gradient(135deg,#eef2ff 0%,#e0e7ff 40%,#f5f3ff 70%,#fce7f3 100%);
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 40%, var(--bg3) 100%);
     }
     .ep-scene::before {
       content: '';
       position: absolute; inset: 0;
       background-image:
-        linear-gradient(rgba(99,102,241,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(99,102,241,.04) 1px, transparent 1px);
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
       background-size: 44px 44px;
     }
     .ep-orb {
@@ -83,25 +74,25 @@ export function injectGlobalStyles() {
     }
     .ep-orb-1 {
       width: 580px; height: 580px;
-      background: radial-gradient(circle, rgba(99,102,241,.18) 0%, transparent 70%);
+      background: radial-gradient(circle, var(--theme-orb1, rgba(99,102,241,.18)) 0%, transparent 70%);
       top: -180px; left: -80px;
       animation: orbDrift1 18s ease-in-out infinite alternate;
     }
     .ep-orb-2 {
       width: 460px; height: 460px;
-      background: radial-gradient(circle, rgba(168,85,247,.13) 0%, transparent 70%);
+      background: radial-gradient(circle, var(--theme-orb2, rgba(168,85,247,.13)) 0%, transparent 70%);
       top: 20%; right: -60px;
       animation: orbDrift2 22s ease-in-out infinite alternate;
     }
     .ep-orb-3 {
       width: 400px; height: 400px;
-      background: radial-gradient(circle, rgba(236,72,153,.1) 0%, transparent 70%);
+      background: radial-gradient(circle, var(--theme-orb3, rgba(236,72,153,.1)) 0%, transparent 70%);
       bottom: -80px; left: 35%;
       animation: orbDrift3 26s ease-in-out infinite alternate;
     }
     .ep-orb-4 {
       width: 300px; height: 300px;
-      background: radial-gradient(circle, rgba(6,182,212,.1) 0%, transparent 70%);
+      background: radial-gradient(circle, var(--theme-orb4, rgba(6,182,212,.1)) 0%, transparent 70%);
       top: 50%; left: 20%;
       animation: orbDrift2 20s ease-in-out infinite alternate 4s;
     }
@@ -111,7 +102,7 @@ export function injectGlobalStyles() {
 
     .ep-particle {
       position: absolute; border-radius: 50%;
-      background: rgba(99,102,241,.45); pointer-events: none;
+      background: var(--accent); pointer-events: none;
     }
     @keyframes particleRise {
       0%   { transform: translateY(0) scale(1); opacity: .5; }
@@ -144,11 +135,11 @@ export function injectGlobalStyles() {
 
     /* ── Glass Panel ── */
     .ep-glass {
-      background: rgba(255,255,255,0.75);
+      background: var(--surface);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(99,102,241,0.15);
-      box-shadow: 0 4px 24px rgba(99,102,241,0.1), inset 0 1px 0 rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
     /* ── Inputs ── */

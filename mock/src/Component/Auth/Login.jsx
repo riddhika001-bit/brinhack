@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../Api/axios";
+import LanguageSwitcher from "../common/LanguageSwitcher";
 
 const Login = () => {
   const { t }    = useTranslation();
@@ -403,6 +404,9 @@ const Login = () => {
       `}</style>
 
       <div className="lx-root">
+        <div style={{ position: "absolute", top: 20, right: 20, zIndex: 100 }}>
+          <LanguageSwitcher />
+        </div>
         {/* ── bg ── */}
         <div className="lx-mesh">
           <div className="lx-orb lx-orb1" />
@@ -472,14 +476,14 @@ const Login = () => {
               <div className="lx-card-hdr">
                 <div className="lx-card-icon">⚡</div>
                 <div>
-                  <h2 className="lx-card-title">Sign In</h2>
-                  <p className="lx-card-sub">Access your admin dashboard</p>
+                  <h2 className="lx-card-title">{t("common.login", "Sign In")}</h2>
+                  <p className="lx-card-sub">{t("auth.accessDashboard", "Access your admin dashboard")}</p>
                 </div>
               </div>
 
               {/* alerts */}
               {error   && <div className="lx-err">⚠️ {error}</div>}
-              {success && <div className="lx-success">✅ Login successful! Redirecting…</div>}
+              {success && <div className="lx-success">✅ {t("auth.loginSuccess", "Login successful! Redirecting…")}</div>}
 
               {/* email field */}
               <div className="lx-field">
@@ -492,11 +496,11 @@ const Login = () => {
                     onChange={onChange}
                     onFocus={() => setFocused(p => ({ ...p, email: true }))}
                     onBlur={()  => setFocused(p => ({ ...p, email: false }))}
-                    placeholder="Email"
+                    placeholder={t("auth.email", "Email Address")}
                     required autoComplete="email"
                   />
                   <label className={`lx-flabel${active("email") ? " up" : ""}`}>
-                    Email Address
+                    {t("auth.email", "Email Address")}
                   </label>
                 </div>
               </div>
@@ -512,11 +516,11 @@ const Login = () => {
                     onChange={onChange}
                     onFocus={() => setFocused(p => ({ ...p, password: true }))}
                     onBlur={()  => setFocused(p => ({ ...p, password: false }))}
-                    placeholder="Password"
+                    placeholder={t("auth.password", "Password")}
                     required autoComplete="current-password"
                   />
                   <label className={`lx-flabel${active("password") ? " up" : ""}`}>
-                    Password
+                    {t("auth.password", "Password")}
                   </label>
                   <button type="button" className="lx-eye"
                     onClick={() => setShowPass(s => !s)} tabIndex={-1}>
@@ -525,7 +529,7 @@ const Login = () => {
                 </div>
               </div>
 
-              <a href="#" className="lx-forgot">Forgot password?</a>
+              <a href="#forgot" className="lx-forgot">{t("auth.forgotPassword", "Forgot password?")}</a>
 
               {/* submit */}
               <button
@@ -533,14 +537,14 @@ const Login = () => {
                 className={`lx-btn${success ? " success-state" : ""}`}
                 disabled={loading || success}
               >
-                {loading  ? <><span className="lx-spin" /> Signing in…</>
-                : success ? <>✅ Redirecting…</>
-                :           <>Sign In →</>}
+                {loading  ? <><span className="lx-spin" /> {t("common.loading", "Signing in…")}</>
+                : success ? <>✅ {t("common.redirecting", "Redirecting…")}</>
+                :           <>{t("common.login", "Sign In")} →</> }
               </button>
 
               {/* register link */}
               <Link to="/register" className="lx-reg-link">
-                <span>New here?</span> Create your account →
+                <span>{t("auth.noAccount", "New here?")}</span> {t("auth.registerTitle", "Create your account")} →
               </Link>
 
             </form>

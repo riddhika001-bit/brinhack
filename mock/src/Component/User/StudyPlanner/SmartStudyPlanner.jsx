@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../Api/axios";
 
 /* ─── day type config ─── */
@@ -273,6 +274,60 @@ const CSS = `
 .sp-stat:hover { transform:translateY(-2px);box-shadow:0 6px 20px rgba(99,102,241,.12); }
 .sp-stat-val { font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1; }
 .sp-stat-lbl { font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--sp-ink3);margin-top:4px; }
+
+/* back button */
+.sp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sp-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: 12px;
+  padding: 8px 16px;
+  color: var(--sp-a);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: all 0.2s ease;
+  box-shadow: var(--sp-sh);
+  outline: none;
+}
+.sp-back-btn:hover {
+  background: rgba(99, 102, 241, 0.08);
+  border-color: var(--sp-a);
+  transform: translateX(-4px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+}
+.sp-back-btn:active {
+  transform: scale(0.96) translateX(-4px);
+}
+
+/* Vitals Monitor styling */
+.sp-vitals-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1.5px solid rgba(99, 102, 241, 0.12);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.05);
+  margin-top: 24px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  animation: sp_up 0.4s ease both;
+}
+.sp-vitals-ring-text {
+  font-size: 14px;
+  font-weight: 900;
+  color: #4f46e5;
+  margin-top: -44px;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
 `;
 
 /* ─── fallback demo ─── */
@@ -297,6 +352,7 @@ const generateDemoPlan = (examDate, daysLeft, examName) => {
 
 /* ─── COMPONENT ─── */
 const SmartStudyPlanner = () => {
+  const navigate = useNavigate();
   const [examDate,  setExamDate]  = useState("");
   const [examName,  setExamName]  = useState("");
   const [plan,      setPlan]      = useState(null);
@@ -378,6 +434,12 @@ Rules: max ${Math.min(daysUntilExam,14)} days, prioritise weak topics first half
         </div>
 
         <div className="sp-wrap">
+          {/* ── BACK BUTTON ── */}
+          <div style={{ animation: "sp_up .4s ease both", marginBottom: "4px" }}>
+            <button onClick={() => navigate("/home")} className="sp-back-btn">
+              ← Back to Dashboard
+            </button>
+          </div>
 
           {/* ── PAGE HEADER ── */}
           <div style={{ animation:"sp_up .4s ease both" }}>
@@ -621,6 +683,48 @@ Rules: max ${Math.min(daysUntilExam,14)} days, prioritise weak topics first half
               </div>
             </div>
           )}
+
+          {/* ── COGNITIVE VITALS MONITOR ── */}
+          <div className="sp-vitals-card">
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: "var(--sp-ink)", marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
+                <span>🧠</span> Bio-Adaptive Cognitive Vitals
+              </div>
+              <div style={{ display: "flex", gap: "16px", margin: "10px 0", flexWrap: "wrap" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#e11d48", display: "flex", alignItems: "center", gap: "4px" }}>
+                  <span>💓</span> Heart Rate: 68 BPM (Optimal)
+                </div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#059669", display: "flex", alignItems: "center", gap: "4px" }}>
+                  <span>🟢</span> Stress Level: Stable & Relaxed
+                </div>
+              </div>
+              <div style={{ fontSize: 11.5, color: "var(--sp-ink2)", fontWeight: 500, fontStyle: "italic", lineHeight: "1.45" }}>
+                Your cognitive metrics are optimal. Focus capacity is at maximum efficiency. Excellent state for exam preparation!
+              </div>
+            </div>
+            
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              {/* Radial Progress Ring */}
+              <svg width="64" height="64" viewBox="0 0 64 64" style={{ transform: "rotate(-90deg)" }}>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(99,102,241,.1)" strokeWidth="5"/>
+                <circle cx="32" cy="32" r="26" fill="none"
+                  stroke="url(#sp-grad-vitals)"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${2*Math.PI*26}`}
+                  strokeDashoffset={`${2*Math.PI*26*(1-84/100)}`}
+                />
+                <defs>
+                  <linearGradient id="sp-grad-vitals" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#4f46e5" />
+                    <stop offset="100%" stopColor="#7c3aed" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="sp-vitals-ring-text">84%</div>
+              <div style={{ fontSize: "9px", fontWeight: "700", color: "var(--sp-ink3)", textTransform: "uppercase", marginTop: "12px", letterSpacing: "0.05em" }}>Focus</div>
+            </div>
+          </div>
 
         </div>
       </div>

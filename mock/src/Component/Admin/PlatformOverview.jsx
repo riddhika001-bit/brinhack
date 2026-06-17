@@ -145,13 +145,13 @@ export default function PlatformOverview() {
           {/* ── STAT CARDS ── */}
           <div className="po-stats">
             {[
-              { label: "Total Students", val: totalStudents, icon: "👨‍🎓", color: "#2563eb", bg: "rgba(37,99,235,.07)" },
-              { label: "Total Tests", val: totalTests, icon: "📝", color: "#7c3aed", bg: "rgba(124,58,237,.07)" },
-              { label: "Today's Tests", val: todayAttempts.length, icon: "📅", color: "#0d9488", bg: "rgba(13,148,136,.07)" },
-              { label: "This Week", val: weekAttempts.length, icon: "📆", color: "#059669", bg: "rgba(5,150,105,.07)" },
+              { label: "Total Students", val: totalStudents, icon: "👨‍🎓", color: "#2563eb", bg: "#eff6ff" },
+              { label: "Total Tests", val: totalTests, icon: "📝", color: "#7c3aed", bg: "#f5f3ff" },
+              { label: "Today's Tests", val: todayAttempts.length, icon: "📅", color: "#0d9488", bg: "#f0fdfa" },
+              { label: "This Week", val: weekAttempts.length, icon: "📆", color: "#059669", bg: "#f0fdf4" },
               { label: "Avg Score", val: `${avgScore}%`, icon: "📊", color: avgScore >= 60 ? "#10b981" : "#ef4444", bg: avgScore >= 60 ? "#f0fdf4" : "#fff1f2" },
               { label: "Pass Rate", val: `${passRate}%`, icon: "✅", color: passRate >= 60 ? "#10b981" : "#ef4444", bg: passRate >= 60 ? "#f0fdf4" : "#fff1f2" },
-              { label: "Exams", val: totalExams, icon: "📋", color: "#d97706", bg: "rgba(217,119,6,.07)" },
+              { label: "Exams", val: totalExams, icon: "📋", color: "#d97706", bg: "#fffbeb" },
               { label: "At-Risk", val: atRisk.length, icon: "⚠️", color: atRisk.length ? "#ef4444" : "#10b981", bg: atRisk.length ? "#fff1f2" : "#f0fdf4" },
             ].map((s, i) => (
               <div key={i} className="po-stat" style={{ background: s.bg, border: `1.5px solid ${s.color}20`, animationDelay: `${i * .04}s` }}>

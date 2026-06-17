@@ -14,7 +14,7 @@ import { ArrowLeft, Play, RefreshCw, Zap, Shield } from "lucide-react";
  */
 
 export default function SpaceDefender({ onBack }) {
-  const [exams, setExams]       = useState([]);
+  const [topics, setTopics]       = useState([]);
   const [questions, setQuestions] = useState([]);
   const [qIndex, setQIndex]     = useState(0);
   const [state, setState]       = useState("MENU");
@@ -22,7 +22,7 @@ export default function SpaceDefender({ onBack }) {
   const [shields, setShields]   = useState(3);
   const [combo, setCombo]       = useState(0);
   const [wave, setWave]         = useState(1);
-  const [selectedExam, setSelectedExam] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
 
   // Visual fx state
   const [lasers, setLasers]         = useState([]);   // [{id,x,y}]
@@ -37,7 +37,7 @@ export default function SpaceDefender({ onBack }) {
   const uid = () => ++idRef.current;
 
   useEffect(() => {
-    api.get("/user/exams").then(r => setExams(r.data || [])).catch(() => {});
+    api.get("/user/topics/all").then(r => setTopics(r.data || [])).catch(() => {});
   }, []);
 
   // Asteroid spawner
@@ -59,7 +59,7 @@ export default function SpaceDefender({ onBack }) {
     if (state !== "PLAYING") return;
     const tick = () => {
       setAsteroids(a =>
-        a.map(ast => ({ ...ast, y: ast.y + ast.speed * 0.25 }))
+         a.map(ast => ({ ...ast, y: ast.y + ast.speed * 0.25 }))
           .filter(ast => ast.y < 105)
       );
       raf.current = requestAnimationFrame(tick);
@@ -68,13 +68,16 @@ export default function SpaceDefender({ onBack }) {
     return () => cancelAnimationFrame(raf.current);
   }, [state]);
 
-  const startGame = async (exam) => {
-    setSelectedExam(exam);
+  const startGame = async (topic) => {
+    setSelectedTopic(topic);
     setState("LOADING");
     try {
-      const res = await api.get(`/user/questions?topicId=${exam.id}`);
-      const qs = (res.data || []).sort(() => Math.random() - 0.5).slice(0, 25);
-      if (!qs.length) throw new Error("No questions");
+      const res = await api.get(`/user/questions/game?topicId=${topic.id}`);
+      const qs = (res.data || [])
+        .filter(q => q.options && q.options.length > 0)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 25);
+      if (!qs.length) throw new Error("No MCQ questions found for this topic");
       setQuestions(qs);
       setQIndex(0); setScore(0); setShields(3); setCombo(0); setWave(1);
       setAsteroids([]); setLasers([]); setExplosions([]);
@@ -154,12 +157,12 @@ export default function SpaceDefender({ onBack }) {
         </p>
         <h2 className="text-white font-black text-lg mb-4 uppercase tracking-widest">Choose Galaxy</h2>
         <div className="grid grid-cols-1 gap-3 w-full max-w-md">
-          {exams.length === 0 && <p className="text-indigo-400 animate-pulse text-center">Scanning galaxies...</p>}
-          {exams.map(ex => (
-            <button key={ex.id} onClick={() => startGame(ex)}
+          {topics.length === 0 && <p className="text-indigo-400 animate-pulse text-center">Scanning galaxies...</p>}
+          {topics.map(t => (
+            <button key={t.id} onClick={() => startGame(t)}
               className="w-full p-4 border border-indigo-800 hover:border-cyan-500 bg-indigo-950/40 hover:bg-indigo-900/50 text-indigo-200 font-black text-left rounded-xl flex items-center justify-between transition-all active:scale-95"
               style={{ boxShadow: "0 0 10px rgba(99,102,241,0.2)" }}>
-              <span>🌌 {ex.name}</span>
+              <span>🌌 {t.name}</span>
               <Play size={18} className="text-cyan-400" />
             </button>
           ))}
@@ -190,7 +193,7 @@ export default function SpaceDefender({ onBack }) {
           <div className="text-slate-400 text-sm font-bold">Combo Peak: {combo}x</div>
         </div>
         <div className="flex gap-4 w-full max-w-sm">
-          <button onClick={() => startGame(selectedExam)} className="flex-1 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl flex items-center justify-center gap-2">
+          <button onClick={() => startGame(selectedTopic)} className="flex-1 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl flex items-center justify-center gap-2">
             <RefreshCw size={18} /> New Mission
           </button>
           <button onClick={onBack} className="flex-1 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl flex items-center justify-center gap-2">
@@ -210,7 +213,7 @@ export default function SpaceDefender({ onBack }) {
         <p className="text-red-400 font-bold mb-6">Your shields couldn't hold</p>
         <p className="text-white font-black text-3xl mb-8">Score: {score.toLocaleString()}</p>
         <div className="flex gap-4 w-full max-w-sm">
-          <button onClick={() => startGame(selectedExam)} className="flex-1 py-4 bg-red-700 hover:bg-red-600 text-white font-black rounded-2xl flex items-center justify-center gap-2">
+          <button onClick={() => startGame(selectedTopic)} className="flex-1 py-4 bg-red-700 hover:bg-red-600 text-white font-black rounded-2xl flex items-center justify-center gap-2">
             <RefreshCw size={18} /> Retry
           </button>
           <button onClick={onBack} className="flex-1 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl flex items-center justify-center gap-2">

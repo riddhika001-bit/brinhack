@@ -2,12 +2,10 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../Api/axios";
 import UserLayout from "../UserLayout";
-import { AiChatIcon, AiChatSlider } from "../Component/AiChat";
 import ExamCard from "../Component/ExamCard";
 
 export default function ExamsPage() {
   const navigate = useNavigate();
-  const [aiOpen, setAiOpen]       = useState(false);
   const [exams, setExams]         = useState([]);
   const [loading, setLoading]     = useState(true);
   const [search, setSearch]       = useState("");
@@ -253,9 +251,6 @@ export default function ExamsPage() {
             </div>
           </div>
         )}
-
-        <AiChatIcon onClick={() => setAiOpen(true)} />
-        <AiChatSlider open={aiOpen} onClose={() => setAiOpen(false)} />
       </>
     </UserLayout>
   );

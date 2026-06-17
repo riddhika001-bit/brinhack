@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-    import api from "../Api/axios";
+import { useNavigate } from "react-router-dom";
+import api from "../Api/axios";
 
 /**
  * GamificationDashboard
@@ -37,6 +38,7 @@ const LEVELS = [
 ];
 
 const GamificationDashboard = () => {
+  const navigate = useNavigate();
   const [profile,     setProfile]     = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [loading,     setLoading]     = useState(true);
@@ -74,7 +76,43 @@ const GamificationDashboard = () => {
         @keyframes count-up { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
         .badge-card { animation: badge-pop .3s ease; }
         .xp-bar-fill { transition: width 1.2s cubic-bezier(.17,.67,.35,1); }
+
+        /* back button */
+        .sp-back-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(255, 255, 255, 0.84);
+          border: 1.5px solid rgba(99, 102, 241, 0.14);
+          border-radius: 12px;
+          padding: 8px 16px;
+          color: #4f46e5;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          margin-bottom: 20px;
+          transition: all 0.2s ease;
+          box-shadow: 0 6px 32px rgba(99,102,241,.12);
+          outline: none;
+        }
+        .sp-back-btn:hover {
+          background: rgba(99, 102, 241, 0.08);
+          border-color: #4f46e5;
+          transform: translateX(-4px);
+          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+        .sp-back-btn:active {
+          transform: scale(0.96) translateX(-4px);
+        }
       `}</style>
+
+      {/* ── BACK BUTTON ── */}
+      <div style={{ marginBottom: "4px" }}>
+        <button onClick={() => navigate("/home")} className="sp-back-btn">
+          ← Back to Dashboard
+        </button>
+      </div>
 
       {/* ── HERO: Level + XP ── */}
       <div className="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 text-white mb-6 relative overflow-hidden">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import api from "../Api/axios";
 
+
 /* ================================================================
    NOTIFICATION MANAGER — Admin Panel
    ▸ View inactive students (2+ days)
@@ -13,9 +14,10 @@ export default function NotificationManager() {
   const [inactiveStudents, setInactiveStudents] = useState([]);
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("inactive"); // "inactive" or "logs"
-  const [sendingId, setSendingId] = useState(null); // tracking individual send
+  const [activeTab, setActiveTab] = useState("inactive");
+  const [sendingId, setSendingId] = useState(null);
   const [sendingAll, setSendingAll] = useState(false);
+  const [callingId, setCallingId] = useState(null); // tracks browser call
 
   useEffect(() => {
     fetchData();
@@ -58,6 +60,21 @@ export default function NotificationManager() {
       alert("❌ Failed to send bulk notifications.");
     }
     setSendingAll(false);
+  };
+
+  const handleBrowserCall = async (userId, studentName) => {
+    setCallingId(userId);
+    try {
+      const res = await api.post(`/admin/notifications/browser-call/${userId}?teacherName=Teacher`);
+      if (res.data?.online) {
+        alert(`✅ Browser call sent! ${studentName}'s browser is ringing.`);
+      } else {
+        alert(`⚠️ ${studentName} is not currently online (browser not open).`);
+      }
+    } catch (err) {
+      alert("❌ Browser call failed.");
+    }
+    setCallingId(null);
   };
 
   return (
@@ -132,14 +149,16 @@ export default function NotificationManager() {
                             <div style={{ fontSize: 20, fontWeight: 900, color: '#ef4444' }}>{stu.daysInactive}</div>
                             <div style={{ fontSize: 10, fontWeight: 700, opacity: 0.6 }}>DAYS INACTIVE</div>
                           </div>
-                          <button 
-                            className="nm-btn" 
-                            style={{ background: '#0f172a' }}
-                            onClick={() => handleSendSingle(stu.id)}
-                            disabled={sendingId === stu.id}
-                          >
-                            {sendingId === stu.id ? "⏳ Sending..." : "🔔 Alert Now"}
-                          </button>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <button 
+                              className="nm-btn" 
+                              style={{ background: '#0f172a' }}
+                              onClick={() => handleSendSingle(stu.id)}
+                              disabled={sendingId === stu.id}
+                            >
+                              {sendingId === stu.id ? "⏳ Sending..." : "🔔 Alert Now"}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}

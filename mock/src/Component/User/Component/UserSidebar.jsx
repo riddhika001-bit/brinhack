@@ -11,30 +11,10 @@ const UserSidebar = ({ onClose }) => {
     { to: "/history", emoji: "📜", label: t("sidebar.history", "History"), color: "#0891b2" },
     { to: "/real-exam-ranking", emoji: "🥇", label: t("sidebar.Ranking", "Rankings"), color: "#d97706" },
     { to: "/group-exams", emoji: "👥", label: t("sidebar.groupExams", "Group Exams"), color: "#059669" },
-    {
-      to: "/game",
-      emoji: "⚔️",
-      label: "Quest Game",
-      color: "#d97706"
-    },{ 
-  to: "/achievements", 
-  emoji: "🏆", 
-  label: "Achievements", 
-  color: "#f59e0b" 
-},
-{ 
-  to: "/review", 
-  emoji: "🔁", 
-  label: "Review Schedule", 
-  color: "#059669" 
-},
-    { to: "/settings", emoji: "⚙️", label: "Settings & Analytics", color: "#2563eb" },
-    { to: "/study-planner", emoji: "📅", label: "Study Planner", color: "#2563eb" },
-    { to: "/adaptive-learning", emoji: "🧠", label: "Adaptive Learning", color: "#7c3aed" },
-    { to: "/analytics", emoji: "📊", label: "Engagement Analytics", color: "#6366f1" },
-    { to: "/wellbeing", emoji: "💚", label: "Wellbeing", color: "#10b981" },
-    { to: "/google-fit", emoji: "⌚", label: "Google Fit Sync", color: "#0ea5e9" },
-    { to: "/recommendations", emoji: "✨", label: "Recommendations", color: "#f59e0b" },
+    { to: "/game", emoji: "⚔️", label: t("sidebar.questGame", "Quest Game"), color: "#d97706" },
+    { to: "/achievements", emoji: "🏆", label: t("sidebar.achievements", "Achievements"), color: "#f59e0b" },
+    { to: "/study-planner", emoji: "📅", label: t("sidebar.studyPlanner", "Study Planner"), color: "#2563eb" },
+    { emoji: "🎙️", label: t("sidebar.voiceMentor", "AI Voice Mentor"), color: "#ec4899", onClick: () => window.dispatchEvent(new CustomEvent("open-voice-tutor")) },
   ];
 
   return (
@@ -158,19 +138,46 @@ const UserSidebar = ({ onClose }) => {
         {/* Nav */}
         <div className="usb-section-lbl">Navigation</div>
         <nav style={{ flex: 1, overflowY: "auto" }}>
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => `usb-link${isActive ? " usb-active" : ""}`}
-              onClick={onClose}
-            >
-              <div className="usb-icon-box" style={{ background: item.color + "18" }}>
-                {item.emoji}
-              </div>
-              {item.label}
-            </NavLink>
-          ))}
+          {items.map((item) => {
+            if (item.onClick) {
+              return (
+                <button
+                  key={item.label}
+                  className="usb-link"
+                  onClick={() => {
+                    item.onClick();
+                    onClose();
+                  }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    width: "calc(100% - 20px)",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    fontFamily: "inherit"
+                  }}
+                >
+                  <div className="usb-icon-box" style={{ background: item.color + "18" }}>
+                    {item.emoji}
+                  </div>
+                  {item.label}
+                </button>
+              );
+            }
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => `usb-link${isActive ? " usb-active" : ""}`}
+                onClick={onClose}
+              >
+                <div className="usb-icon-box" style={{ background: item.color + "18" }}>
+                  {item.emoji}
+                </div>
+                {item.label}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div style={{ height: 1, background: "rgba(37,99,235,.1)", margin: "10px 14px" }} />

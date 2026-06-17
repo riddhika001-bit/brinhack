@@ -215,7 +215,7 @@ const UserNavbar = () => {
         {/* Right side */}
         <div className="un-right">
           <select
-            value={i18n.language}
+            value={i18n.language ? (i18n.language.startsWith("hi") ? "hi" : i18n.language.startsWith("kan") || i18n.language.startsWith("kn") ? "kan" : "en") : "en"}
             onChange={(e) => changeLanguage(e.target.value)}
             className="un-lang"
           >

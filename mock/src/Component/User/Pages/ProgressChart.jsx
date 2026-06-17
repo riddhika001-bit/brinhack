@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 const CustomTooltip = ({ active, payload, label, t }) => {
   if (!active || !payload?.length) return null;
+  const item = payload[0].payload;
   return (
     <div style={{
       background: "#fff",
@@ -12,9 +13,9 @@ const CustomTooltip = ({ active, payload, label, t }) => {
       boxShadow: "0 8px 24px rgba(0,0,0,.08)",
       fontFamily: "'DM Sans', sans-serif",
     }}>
-      <p style={{ fontSize: 11, fontWeight: 600, color: "#94A3B8", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>{label}</p>
+      <p style={{ fontSize: 11, fontWeight: 600, color: "#94A3B8", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>{item.date}</p>
       <p style={{ fontSize: 20, fontWeight: 700, color: "#6366F1", margin: 0, letterSpacing: "-.03em" }}>
-        {payload[0].value}<span style={{ fontSize: 13, fontWeight: 500 }}>%</span>
+        {item.score}<span style={{ fontSize: 13, fontWeight: 500 }}>%</span>
       </p>
     </div>
   );
@@ -37,11 +38,12 @@ const ProgressChart = ({ data }) => {
   }
 
   const avg = Math.round(data.reduce((s, d) => s + d.score, 0) / data.length);
+  const chartData = data.map((d, idx) => ({ ...d, index: idx }));
 
   return (
     <div style={{ width: "100%", height: 280 }}>
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+        <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
           <defs>
             <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%"   stopColor="#6366F1"/>
@@ -69,7 +71,8 @@ const ProgressChart = ({ data }) => {
           />
 
           <XAxis
-            dataKey="date"
+            dataKey="index"
+            tickFormatter={(idx) => chartData[idx]?.date || ""}
             tick={{ fill: "#94A3B8", fontSize: 11, fontFamily: "'DM Sans', sans-serif", fontWeight: 500 }}
             axisLine={{ stroke: "#E2E8F0" }}
             tickLine={false}
